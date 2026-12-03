@@ -1,7 +1,7 @@
 # WebUI 具体方案（DSH 原生 UI）
 
 > **状态**：2026-10-27。工作台 UI 的唯一事实源。
-> **前提**：DSH 0.2.1-rc.2 Web 宿主；插件是 `@adwmc/helm-d`；不引入 Harness Client 包；不写 `document.body/head`。
+> **前提**：DSH 0.2.1-rc.2 Web 宿主；插件是 `@schovest/helm-d`；不引入 Harness Client 包；不写 `document.body/head`。
 > **依据**：`dsh-agent-preset/skills/cordis-plugin-development/` 的 `SKILL.md`、`references/practices.md`、`references/ui-plugin.md`、`references/verification.md`、`references/host-plugin.md`，以及宿主 `dsh-client-ui-*` 源码。
 
 ---
@@ -28,9 +28,6 @@
 右侧栏
 └─ helmd 工作台 tab（全高，宽度随 sidebar）
    └─ 同一四 tab 面板
-
-全局
-└─ shell.overlay → Star 支持卡（可选；默认收起“自动验证”）
 
 设置页
 └─ 不再有 helmd 卡片

@@ -22,9 +22,9 @@ for arg in "$@"; do
   esac
 done
 
-REPO="ADWMC/helm-d"
+REPO="schovest/helm-d"
 DSH_HOME="${DSH_HOME:-$HOME/.dsh}"
-PKG="$DSH_HOME/profiles/$PROFILE/node_modules/@adwmc/helm-d/package.json"
+PKG="$DSH_HOME/profiles/$PROFILE/node_modules/@schovest/helm-d/package.json"
 
 installed=""
 [ -f "$PKG" ] && installed=$(node -p "require('$PKG').version" 2>/dev/null || true)
@@ -121,5 +121,5 @@ remove_legacy_bundles
 
 echo "[done] helm-d -> $latest"
 echo "NOTE: bundle updated. If the release changed the agent preset, run"
-echo "  \"$DSH_HOME/profiles/$PROFILE/node_modules/@adwmc/helm-d/scripts/setup-preset.sh\""
+echo "  \"$DSH_HOME/profiles/$PROFILE/node_modules/@schovest/helm-d/scripts/setup-preset.sh\""
 echo "to regenerate/refresh .agent-presets/helmd, then restart dsh if it is running."

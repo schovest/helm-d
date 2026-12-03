@@ -1,7 +1,7 @@
 # 更新日志（Changelog）
 
 所有显著变更记录于此。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；
-完整发布注记与资产见 [GitHub Releases](https://github.com/ADWMC/helm-d/releases)。
+完整发布注记与资产见 [GitHub Releases](https://github.com/schovest/helm-d/releases)。
 
 > **版本编号说明**（2026-11-06 补记）：
 > - 版本号唯一事实源是 `packages/helmd/package.json`，tag 必须等于 `v<合法 SemVer>`。
@@ -10,6 +10,31 @@
 > - 2026-11-02 仓库公开历史被压平为单个"初始提交（历史归档）"提交，0.5.2 及更早的 tag 均指向该提交；这些版本的条目日期取自原私有历史，**不可再经 git 核验**，以 GitHub Releases 页面的 `published_at` 为准。
 
 ## [Unreleased]
+
+## [0.8.0] — 2026-12-03（fork：移除 Star 提示链路）
+
+自本版本起为 [ADWMC/helm-d](https://github.com/ADWMC/helm-d) 的 fork，发布名 `@schovest/helm-d`（上游为 `@adwmc/helm-d`）。功能与资料沿用上游 0.7.1，只移除 Star 支持链路。
+
+### 移除
+
+- **Web 端 Star 弹窗**：删除 `HelmdGatePanel`、启动延迟提示、`/api/helmd/gate` / `/api/helmd/gate/skip` / `/api/helmd/gate/retry` 三条路由，以及设置页「Star 弹窗」卡片；不再有"本次不再提示"和每进程 5 秒轮询。
+- **GitHub 设备流与 Star 校验**（原 `src/star-gate.ts`）：不再生成设备码、不再请求 `api.github.com/user/starred`，也不再读写 `$DSH_HOME/storages/helmd/gate-state.json` / `gate-code.txt`。
+- **`star.popupDelaySec` 配置组**：从 Config schema、settings 存储与合并逻辑中删除；旧 `settings.json` 里的 `star` 键被忽略。
+- **文档与检查**：删除 `docs/star-gate-help.md` 与 `scripts/checks/gate-flow.check.mjs`；README / README.en / SECURITY / DISCLAIMER / MAINTENANCE 去掉 Star 段落与 gate 状态文件说明；`client-scope` 检查改为断言"无提示面板、无 gate 轮询"。
+
+### 变更
+
+- 通用代理感知 HTTP 传输抽到 `src/http.ts`（原 `star-gate.ts` 的传输部分），更新检查、工具箱 release 安装、recon / PoC 继续复用。
+- `src/gate.ts` → `src/persona.ts`：只保留 persona section、尾置 boost 块与破甲热切换。
+- 包标识改为 `@schovest/helm-d`：`cordis.patch.yml`、preset 生成器与生成物、client 模块 id、`update-check` 的 GitHub/npm 地址、update / repack 脚本、README 安装命令同步；`gen-preset.mjs` 重新生成，产物仅 `@schovest/helm-d/agent` 一行变化。
+- 删除仓库中误提交的 `packages/helmd/client.js.bak`。
+
+### 验证与边界
+
+- `pnpm build` / `pnpm typecheck` 通过。`pnpm test:checks` 42 项 exit 0：34 项 PASS + 8 项 SKIP（本机 PATH 未挂全局 dsh 目录；SKIP 项依赖宿主安装）。
+- 显式 `DSH_NODE_MODULES=<nvm 全局 node_modules>` 指向已装 dsh 0.2.2-rc.5 再跑：40 PASS + 1 SKIP（`host-prompt-contract`，该宿主早于其新 API）+ 1 FAIL（`bootstrap-anchor` 期望 `bash,read,…`，该宿主目录顺序为 `read,bash,…`）。同一失败在未改动的上游 HEAD 上复现，属宿主版本差异，不计入本次改动。
+- `build-profiles` + `build-sealed` 重新封印：`payload.dat` 109 个文件，解密核对不再包含 `gate` / `star-gate` 模块，且封印的 `scripts/gen-preset.mjs` 使用 `@schovest/helm-d/agent`；`node scripts/verify-pack.mjs --require-sealed` PASS（12 个文件、109 个封印 payload 文件、无明文 persona/references/scripts）。
+- 未做真实模型端到端与 Web UI 目视验证；Web 面板需安装到 profile 后由人工确认不再出现 Star 弹窗。
 
 ## [0.7.1] — 2026-11-29（fix：宿主提示词契约与会话状态修复）
 

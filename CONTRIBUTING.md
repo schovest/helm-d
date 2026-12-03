@@ -86,5 +86,5 @@ node scripts/verify-pack.mjs --require-sealed
 - 发布资产当前是 3 个 tgz（版本化 tgz + `helm-d.tgz` + `helmd.tgz`，内容一致）；不要照旧文档上传不存在的 installer。
 - **发布后不得替换已上传 asset**：GitHub 同名单币覆盖后页面 `published_at` 不变，用户无法察觉（v0.5.1 / v0.5.2 / v0.4.0 / v0.4.2 均有静默重传史）。确需修正就发新版本，或在正文顶部保留「覆盖重打」注记。
 - 正文安装命令一律版本化 URL；`releases/latest/download/*` 禁止出现（Issue #5）。
-- `@adwmc/helm-d` 的 `prepublishOnly` 会再次跑 `verify-pack --require-sealed`；未封印的 dev `dist/` 不能直接 publish。
+- `@schovest/helm-d` 的 `prepublishOnly` 会再次跑 `verify-pack --require-sealed`；未封印的 dev `dist/` 不能直接 publish。
 - 发布后在隔离 profile 冷启动一次，确认 preset 行与一个核心工具可用。

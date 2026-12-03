@@ -96,9 +96,9 @@ The Software runs locally on your machine and its behaviour is auditable:
 
 | Aspect | Detail |
 |---|---|
-| Writes | case directories (default `./helmd-cases/<date>-<name>/`), `$DSH_HOME/storages/helmd/` (active profile, case binding, team state, star state) and `$DSH_HOME/helmd-stream-intercept.log` (interception audit) |
+| Writes | case directories (default `./helmd-cases/<date>-<name>/`), `$DSH_HOME/storages/helmd/` (active profile, case binding, team state) and `$DSH_HOME/helmd-stream-intercept.log` (interception audit) |
 | Reads | samples, logs and captures you provide, plus documents under `references/` |
-| Network | two outbound purposes only: (1) update check against `api.github.com` and `registry.npmjs.org`; (2) star verification through GitHub's device flow, with the token discarded afterwards. The plugin itself never uploads case data, samples or evidence |
+| Network | two outbound purposes only: (1) update check against `api.github.com` and `registry.npmjs.org`; (2) toolbox release installs from GitHub, only when the operator starts one. The plugin itself never uploads case data, samples or evidence |
 
 > [!NOTE]
 > The host (dsh) sends conversation content to the model provider you configured — that is the host's existing behaviour, unrelated to this plugin. In regulated environments, assess that path yourself.

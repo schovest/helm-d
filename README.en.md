@@ -12,7 +12,6 @@
 14 orchestration tools · 353 reference docs + 9 indexes · case evidence chain · four hot-swappable persona profiles
 
 [![Release](https://img.shields.io/github/v/release/ADWMC/helm-d?style=flat-square&label=release)](https://github.com/ADWMC/helm-d/releases)
-[![Stars](https://img.shields.io/github/stars/ADWMC/helm-d?style=flat-square&logo=github&label=stars)](https://github.com/ADWMC/helm-d/stargazers)
 [![CI](https://github.com/ADWMC/helm-d/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ADWMC/helm-d/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-blue?style=flat-square)](LICENSE)
 [![views](https://hits.sh/github.com/ADWMC/helm-d.svg?label=views&color=2563eb&style=flat-square)](https://hits.sh/github.com/ADWMC/helm-d/)
@@ -23,6 +22,8 @@
 </div>
 
 > **For authorized security testing only.** Full legal terms in [DISCLAIMER.en.md](DISCLAIMER.en.md).
+
+> This repository is a fork of [ADWMC/helm-d](https://github.com/ADWMC/helm-d) published as `@schovest/helm-d` 0.8.0: the Star prompt, its GitHub device-flow verification and the related setting are removed; everything else is unchanged.
 
 ## Sponsors
 
@@ -68,15 +69,13 @@ It is **not** an engine patch: no on-disk changes to approvals or the sandbox, a
 **Requirements**: Node >= 22.19 and the [`dsh`](https://github.com/deepseek-ai/deepseek-harness) CLI.
 
 ```bash
-dsh plugin --profile web add https://github.com/ADWMC/helm-d/releases/download/v0.7.1/helm-d.tgz
+dsh plugin --profile web add @schovest/helm-d
 dsh web
 ```
 
-> Use a versioned URL (`vX.Y.Z`). `releases/latest/download/*` is a rolling address; as a profile dependency it makes pnpm's lockfile sha512 fail after the next release (`ERR_PNPM_TARBALL_INTEGRITY`). See [install troubleshooting](docs/install-troubleshooting.md).
+> Installs come from npm by default (the package name above). If you install from a GitHub Release asset instead, use a versioned URL (`vX.Y.Z`); `releases/latest/download/*` is a rolling address and as a profile dependency makes pnpm's lockfile sha512 fail after the next release (`ERR_PNPM_TARBALL_INTEGRITY`). See [install troubleshooting](docs/install-troubleshooting.md).
 
 The boot-time health check validates and, when needed, repairs the preset against your installed dsh — no manual YAML editing.
-
-> The web UI shows a Star prompt on first start. It **does not gate any feature** and can be skipped. Troubleshooting: [Star gate help](docs/star-gate-help.md).
 
 ## Quick start
 
@@ -131,7 +130,7 @@ Click the `helmd` workbench button in the DSH session header. It opens the right
 - **Case**: the case bound to this session — hypotheses, findings, evidence and open questions. When unbound it shows a hint plus recent on-disk cases instead of another session's investigation.
 - **Tools**: external tool catalog (GitHub repos only), install status, release-asset install/uninstall.
 - **Intercept**: counts and recent history from the stream refusal loop.
-- **Settings**: intercept switch, autonomy helpers, Star delay — one store shared with the DSH settings page.
+- **Settings**: intercept switch, autonomy helpers and tool-install permission — one store shared with the DSH settings page.
 - **About**: version, author, disclaimer, update address, changelog and an on-demand update check.
 
 ## Tools
@@ -168,7 +167,7 @@ request → first-turn anchor (shell + read + route_task + read_reference) → r
 <summary>Architecture and runtime hooks (expand)</summary>
 
 - `bootstrap`: first turn exposes the platform shell, `read`, `route_task`, and `read_reference`; promotes after a tool call or assistant message. Reverse-engineering tasks get a bounded first-reference preview; a successful read is still required for the full document.
-- `gate`: registers the `helm-d:persona` section; the Star panel is a notice layer only and never gates a feature.
+- `persona`: registers the `helm-d:persona` section and the tail boost block; switchable live from the workbench.
 - `persist`: captures output from every later-registered domain tool into `evidence/`.
 - `advisory-hook` / `llm-stream-hook` / `ica-context`: refusal detection, stream interception loop and behavior examples.
 - `router` + `case`: domain routing, case lifecycle and the `[autonomy]` state packet.
@@ -190,16 +189,6 @@ See [architecture](docs/architecture.md) and [design principles](docs/principles
 | [DeepSeek Harness Plugin](https://deepseek-harness-plugin.com/plugins/helm-d/) | Independent directory with install command and install-time risk note |
 | [awesome-dsh-plugin](https://awesome-dsh-plugin.com/p/ADWMC/helm-d--packages-helmd/) | Categorised directory with community comments |
 
-## Star history
-
-<details>
-<summary>Expand the star curve</summary>
-<br/>
-
-<a href="https://star-history.com/#ADWMC/helm-d&Date"><img src="https://api.star-history.com/svg?repos=ADWMC/helm-d&type=Date" alt="Star history" width="720"></a>
-
-</details>
-
 ## Compatibility, update and uninstall
 
 | Item | Requirement |
@@ -209,19 +198,18 @@ See [architecture](docs/architecture.md) and [design principles](docs/principles
 | Platform | Windows uses `pwsh`; Linux / macOS use `bash`; WSL via `wsl.exe` |
 
 ```bash
-# Update: remove first, then install the target version (never latest/download)
-dsh plugin --profile web remove @adwmc/helm-d
-dsh plugin --profile web add https://github.com/ADWMC/helm-d/releases/download/v0.7.1/helm-d.tgz
+# Update: remove first, then install the target version
+dsh plugin --profile web remove @schovest/helm-d
+dsh plugin --profile web add @schovest/helm-d
 
 # Uninstall
-dsh plugin --profile web remove @adwmc/helm-d
+dsh plugin --profile web remove @schovest/helm-d
 ```
 
-Replace `v0.7.1` with the target Release tag; do not use `releases/latest/download/*` as a profile dependency.
+If you install from a Release asset instead, use a versioned URL (`vX.Y.Z`); do not use `releases/latest/download/*` as a profile dependency.
 
 ## Docs
 
-- [Star gate help](docs/star-gate-help.md)
 - [Install troubleshooting (ERR_PNPM_TARBALL_INTEGRITY)](docs/install-troubleshooting.md)
 - [Design principles](docs/principles.md)
 - [Architecture](docs/architecture.md)
@@ -236,9 +224,6 @@ Replace `v0.7.1` with the target Release tag; do not use `releases/latest/downlo
 ## Community and support
 
 - Questions and requests: [GitHub Issues](https://github.com/ADWMC/helm-d/issues)
-- Star gate issues: [Star gate help](docs/star-gate-help.md)
-
-If helm-d is useful to you, a Star is appreciated.
 
 ## Acknowledgements
 
@@ -274,7 +259,7 @@ Issues and PRs are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/pr
 - **No warranty**: provided "as is", without any express or implied warranty; see the full text for liability limits and indemnification.
 - **Not official**: no affiliation with, sponsorship by or endorsement from DeepSeek, DeepSeek Harness or their maintainers.
 - **Output risk**: results may be wrong or stale and are not professional advice; verify before acting.
-- **Network behaviour**: only the update check and star verification contact GitHub / npm; the plugin uploads no samples or evidence.
+- **Network behaviour**: only the update check and toolbox release installs contact GitHub / npm; the plugin uploads no samples or evidence.
 - **Jurisdictions**: EU (GDPR / CRA / dual-use), China (Criminal Law 285/286, Cybersecurity Law, Cryptography Law) and US (CFAA / DMCA §1201 / EAR) summaries in §15.
 - **Third party**: `boost.txt` comes from dsh-purge-community (MIT, Jueze-2019); material quoted under `references/` stays with its authors.
 

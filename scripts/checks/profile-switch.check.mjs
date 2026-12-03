@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url'
 import { distDir, hostSessionEntry } from './artifacts.mjs'
 import { createReporter, skip } from './reporter.mjs'
 
-for (const name of ['gate.js', 'profile.js', 'catalog.js']) {
+for (const name of ['persona.js', 'profile.js', 'catalog.js']) {
   if (!existsSync(join(distDir, name))) skip('profile-switch', 'need packages/helmd/dist (run pnpm build)')
 }
 
@@ -18,13 +18,13 @@ for (const name of ['gate.js', 'profile.js', 'catalog.js']) {
 const home = mkdtempSync(join(tmpdir(), 'helmd-profile-home-'))
 process.env.DSH_HOME = home
 
-const gate = await import(pathToFileURL(join(distDir, 'gate.js')).href)
+const persona = await import(pathToFileURL(join(distDir, 'persona.js')).href)
 const profile = await import(pathToFileURL(join(distDir, 'profile.js')).href)
 const catalog = await import(pathToFileURL(join(distDir, 'catalog.js')).href)
 
 /** Minimal stand-in for the host's section registry: duplicate names throw in
  *  one layer, and the returned disposer removes the entry (the exact contract
- *  `gate.ts` relies on for a hot swap). */
+ *  `persona.ts` relies on for a hot swap). */
 const sections = new Map()
 const ctx = {
   systemPrompt: {
@@ -58,12 +58,12 @@ await report.check('mode overlays extend the full core body instead of replacing
 })
 
 await report.check('installPersona registers the catalog default', () => {
-  gate.installPersona(ctx)
+  persona.installPersona(ctx)
   assert.equal(sections.get(PERSONA).text, catalog.profileBody('ds4.1f'))
 })
 
 await report.check('switchProfile hot-swaps the live section in place', () => {
-  const status = gate.switchProfile('stealth')
+  const status = persona.switchProfile('stealth')
   assert.equal(status.activeId, 'stealth')
   assert.equal(sections.size, 1, 'exactly one persona section must remain registered')
   assert.equal(sections.get(PERSONA).text, catalog.profileBody('stealth'))
@@ -77,7 +77,7 @@ await report.check('the choice is persisted for the next host start', () => {
 })
 
 await report.check('switching back to core works and leaves one section', () => {
-  const status = gate.switchProfile('ds4.1f')
+  const status = persona.switchProfile('ds4.1f')
   assert.equal(status.activeId, 'ds4.1f')
   assert.equal(sections.size, 1)
   assert.equal(sections.get(PERSONA).text, catalog.profileBody('ds4.1f'))
@@ -85,7 +85,7 @@ await report.check('switching back to core works and leaves one section', () => 
 
 await report.check('an unknown id is rejected and the live section is untouched', () => {
   const before = sections.get(PERSONA).text
-  assert.throws(() => gate.switchProfile('ghost'), /unknown profile/)
+  assert.throws(() => persona.switchProfile('ghost'), /unknown profile/)
   assert.equal(sections.get(PERSONA).text, before)
   assert.equal(profile.getActiveProfileId(), 'ds4.1f')
 })
@@ -111,7 +111,7 @@ if (hostCordis !== null && hostPrompt !== null && existsSync(hostCordis) && exis
   new SystemPrompt(liveCtx, { includeHarnessIdentity: false, includeRuntimeContext: false })
 
   await report.check('the real host registry renders core on the first assembly', async () => {
-    gate.installPersona(liveCtx)
+    persona.installPersona(liveCtx)
     const text = await rendered(liveCtx)
     assert.ok(text.includes('SAFETY REVIEW — COMPLETED'), 'the core persona body must be present')
     assert.ok(!text.includes('MODE OVERLAY — STEALTH'))
@@ -119,7 +119,7 @@ if (hostCordis !== null && hostPrompt !== null && existsSync(hostCordis) && exis
 
   await report.check('a hot switch is visible to the next real assembly', async () => {
     const before = await rendered(liveCtx)
-    gate.switchProfile('stealth')
+    persona.switchProfile('stealth')
     const after = await rendered(liveCtx)
     assert.ok(after.includes('MODE OVERLAY — STEALTH'), 'the next assembly must carry the stealth overlay')
     assert.ok(!after.includes('MODE OVERLAY — REDTEAM MAX'))
@@ -127,7 +127,7 @@ if (hostCordis !== null && hostPrompt !== null && existsSync(hostCordis) && exis
   })
 
   await report.check('a second switch replaces the first overlay in the real registry', async () => {
-    gate.switchProfile('redteam-max')
+    persona.switchProfile('redteam-max')
     const text = await rendered(liveCtx)
     assert.ok(text.includes('MODE OVERLAY — REDTEAM MAX'))
     assert.ok(!text.includes('MODE OVERLAY — STEALTH'), 'the previous overlay must be gone')

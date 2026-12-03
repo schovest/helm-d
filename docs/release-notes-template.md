@@ -9,7 +9,7 @@
 1. **tag 必须合法 SemVer**，等于 `v<package.json version>`。禁止 `v0.5.1fix` 式自造后缀；prerelease 用 `-alpha.N` / `-rc.N` 并加 `--prerelease` 标记，不靠"撤回"下架。
 2. **title 统一 `helm-d vX.Y.Z — 主题`**：产品名 + `v` + 版本 + em dash（`—`）+ 一句话主题。禁止裸版本号（`0.4.0 — …`）、禁止漏 `v`（`helm-d 0.4.1`）、禁止旧产品名（`helmd v…`）。
 3. **正文标题用单个 H1**（`# helm-d vX.Y.Z …`），章节用 H2；不要整篇 H2（v0.5.1fix / v0.5.1 / v0.5.0 / v0.4.0 的历史写法）。
-4. **资产恰好 3 个 tgz**：`adwmc-helm-d-X.Y.Z.tgz` + `helm-d.tgz` + `helmd.tgz`，三者内容一致（sha256 相同，正文照实标注）。不上传 installer；v0.2.2–v0.4.1 的 installer 三件套是历史形态。
+4. **资产恰好 3 个 tgz**：`schovest-helm-d-X.Y.Z.tgz` + `helm-d.tgz` + `helmd.tgz`，三者内容一致（sha256 相同，正文照实标注）。不上传 installer；v0.2.2–v0.4.1 的 installer 三件套是历史形态。
 5. **发布后不得替换已上传 asset**。GitHub 允许同名单币覆盖，页面 `published_at` 不变、用户无法察觉——v0.5.1（+2 天）、v0.5.2（+2.7h）、v0.4.0（+1.7h）、v0.4.2（+21min）均属静默重传，只有 v0.5.1fix 在正文留了记录。确需修正：发新版本，或在正文顶部保留「覆盖重打」注记（日期 + 原因 + 「请重新下载」）。
 6. **安装/升级命令一律版本化 URL**（`releases/download/vX.Y.Z/...`）。`releases/latest/download/*` 禁止出现在正文、README 与 profile 依赖（Issue #5：滚动资产导致 pnpm lockfile sha512 失配）。
 7. **结论必须可核验**：检查结果写命令与数字（`pnpm test:checks` → `33 PASS`），不写「通过」「正常」；未跑的项写「未验证」并说明缺什么。
@@ -22,7 +22,7 @@
 
 > 发布日期：YYYY-MM-DD · 许可：AGPL-3.0-or-later · Node >= 22.19 · DSH 0.2.x（本版在 <宿主版本> 验证）
 >
-> 完整逐条日志：[CHANGELOG.md](https://github.com/ADWMC/helm-d/blob/main/CHANGELOG.md)
+> 完整逐条日志：[CHANGELOG.md](https://github.com/schovest/helm-d/blob/main/CHANGELOG.md)
 
 <一两段概述：本版解决什么问题、用户可见变化、工具数 / 检查集 / references 数量变化。>
 
@@ -58,7 +58,7 @@
 <sha256>
 ```
 
-- `adwmc-helm-d-X.Y.Z.tgz`
+- `schovest-helm-d-X.Y.Z.tgz`
 - `helm-d.tgz`
 - `helmd.tgz`
 ````
@@ -67,13 +67,13 @@
 
 ```powershell
 # tag 与版本一致、资产数 = 3
-gh api repos/ADWMC/helm-d/releases/tags/vX.Y.Z -q '.tag_name, (.assets|length)'
+gh api repos/schovest/helm-d/releases/tags/vX.Y.Z -q '.tag_name, (.assets|length)'
 
 # 资产未被覆盖重传：updated_at 应贴近 published_at（分钟级），不是几天后
-gh api repos/ADWMC/helm-d/releases/tags/vX.Y.Z -q '.published_at, (.assets[].updated_at)'
+gh api repos/schovest/helm-d/releases/tags/vX.Y.Z -q '.published_at, (.assets[].updated_at)'
 
 # 版本化 URL 可达（勿用 latest/download 代替）
-Invoke-WebRequest -Method Head "https://github.com/ADWMC/helm-d/releases/download/vX.Y.Z/helmd.tgz"  # 200
+Invoke-WebRequest -Method Head "https://github.com/schovest/helm-d/releases/download/vX.Y.Z/helmd.tgz"  # 200
 ```
 
 ## 历史格式问题对照（为什么定这些规则）

@@ -3,7 +3,7 @@
 
 import type { Context } from '@deepseek-ai/cordis'
 import { defineTool } from '@deepseek-ai/dsh-tools'
-import { requestText } from '../star-gate.js'
+import { requestText } from '../http.js'
 import { getCase, saveEvidence } from '../case.js'
 import { ReconLimiter, checkReconTarget } from '../recon.js'
 import { classifyPoc, recipeById, renderPocRequest, type PocRequest } from '../poc.js'

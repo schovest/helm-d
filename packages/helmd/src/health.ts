@@ -50,9 +50,6 @@ export const Config = z.object({
     requireDocRead: z.boolean().default(true).description('record_finding 前必须真实调用过 read_reference'),
     requireToolEvidence: z.boolean().default(true).description('结论须引用已入 Case 的分析观察；外部导入不等于认证执行'),
   }),
-  star: z.object({
-    popupDelaySec: z.number().min(0).max(60).default(2).description('Star 弹窗延迟秒数'),
-  }),
   toolbox: z.object({
     modelInstall: z.boolean().default(false).description('允许模型安装 catalog 内的外部工具（默认关闭）'),
   }),
@@ -353,7 +350,7 @@ export function assertPresetArtifact(deployed: string, hostStandardText: string)
   if (!deployed.includes("'@deepseek-ai/dsh-agent-preset'")) {
     return { ok: false, detail: 'the entry does not declare @deepseek-ai/dsh-agent-preset' }
   }
-  if ((deployed.match(/@adwmc\/helm-d/g) ?? []).length !== 1) {
+  if ((deployed.match(/@schovest\/helm-d/g) ?? []).length !== 1) {
     return { ok: false, detail: 'the helmd row is not declared exactly once' }
   }
   // v2: the persona ships sealed in profiles.dat — the patch carries an EMPTY

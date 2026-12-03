@@ -397,7 +397,7 @@ function generate(hostText, personaText) {
   if (personaEnd < 0) personaEnd = end
   const helmdRow = [
     `${basePrefix}- id: helmd`,
-    `${' '.repeat(base + 2)}name: '@adwmc/helm-d/agent'`,
+    `${' '.repeat(base + 2)}name: '@schovest/helm-d/agent'`,
   ]
   const insertIdx = lines.findIndex((l) => l === '- insert:')
   if (insertIdx < 0 || insertIdx > pi) {
@@ -429,7 +429,7 @@ function assertShape(hostText, out, personaText, base) {
     const count = outIds.filter((candidate) => candidate === id).length
     if (count !== 1 && id !== '_') throw new Error(`duplicated row id: ${id} (x${count})`)
   }
-  if ((out.match(/@adwmc\/helm-d/g) ?? []).length !== 1) throw new Error('preset must declare helmd exactly once')
+  if ((out.match(/@schovest\/helm-d/g) ?? []).length !== 1) throw new Error('preset must declare helmd exactly once')
   if (!out.includes('- id: preset-helmd')) throw new Error('entry row `- id: preset-helmd` missing')
   if (!out.includes("name: '@deepseek-ai/dsh-agent-preset'")) throw new Error('entry must declare @deepseek-ai/dsh-agent-preset')
 

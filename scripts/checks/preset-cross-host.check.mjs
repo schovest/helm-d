@@ -71,7 +71,7 @@ try {
     })
 
     await report.check(`the generated preset declares helmd exactly once (${std.hosts[0]}…)`, () => {
-      assert.equal((text.match(/@adwmc\/helm-d/g) ?? []).length, 1, 'helmd must be declared exactly once')
+      assert.equal((text.match(/@schovest\/helm-d/g) ?? []).length, 1, 'helmd must be declared exactly once')
       assert.doesNotMatch(text, /agent-team/, 'team rows must not be present after the team removal')
     })
   }

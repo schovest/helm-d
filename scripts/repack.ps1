@@ -31,7 +31,7 @@ if ($LASTEXITCODE -ne 0) { throw "build-sealed failed (exit $LASTEXITCODE)" }
 Write-Output "profiles sealed: presets/profiles.dat"
 
 # Single unified bundle. The unversioned copy keeps the stable download URL
-# https://github.com/ADWMC/helm-d/releases/latest/download/helmd.tgz working
+# https://github.com/schovest/helm-d/releases/latest/download/helmd.tgz working
 # across releases (used by installers and the awesome-dsh-plugin listing).
 $pkgs = @("helmd")
 foreach ($p in $pkgs) {
@@ -48,7 +48,7 @@ foreach ($p in $pkgs) {
 
 # Stable-name aliases for the latest release assets. Both names are documented
 # install URLs (`helm-d.tgz` in README, `helmd.tgz` in README.en and update.ps1).
-$versioned = Get-ChildItem -LiteralPath $out -Filter "adwmc-helm-d-*.tgz" | Select-Object -First 1
+$versioned = Get-ChildItem -LiteralPath $out -Filter "schovest-helm-d-*.tgz" | Select-Object -First 1
 if ($versioned) {
     Copy-Item -LiteralPath $versioned.FullName (Join-Path $out "helm-d.tgz") -Force
     Copy-Item -LiteralPath $versioned.FullName (Join-Path $out "helmd.tgz") -Force

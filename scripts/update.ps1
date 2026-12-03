@@ -16,12 +16,12 @@ param(
 )
 $ErrorActionPreference = "Stop"
 
-$Repo = "ADWMC/helm-d"
-$Bundle = "@adwmc/helm-d"
+$Repo = "schovest/helm-d"
+$Bundle = "@schovest/helm-d"
 $DSH_HOME = if ($env:DSH_HOME) { $env:DSH_HOME } else { Join-Path $env:USERPROFILE ".dsh" }
 
 function Get-InstalledVersion {
-    $pkg = Join-Path $DSH_HOME ("profiles\" + $Profile + "\node_modules\@adwmc\helm-d\package.json")
+    $pkg = Join-Path $DSH_HOME ("profiles\" + $Profile + "\node_modules\@schovest\helm-d\package.json")
     if (-not (Test-Path -LiteralPath $pkg)) { return $null }
     try { return ((Get-Content -LiteralPath $pkg -Raw | ConvertFrom-Json).version) } catch { return $null }
 }
@@ -31,7 +31,7 @@ function Normalize([string]$v) {
     return ($v.TrimStart("v") -replace '\s', '')
 }
 
-# Uninstall legacy @dsh-security/* bundles (superseded by the @adwmc/helm-d package):
+# Uninstall legacy @dsh-security/* bundles (superseded by the @schovest/helm-d package):
 # strips stale dependency entries from the profile package.json AND deletes
 # their node_modules directories (incl. pnpm tmp leftovers). Safe to run often.
 function Remove-LegacyBundles {
@@ -139,5 +139,5 @@ Remove-LegacyBundles
 
 Write-Host "[done] $Bundle -> $latest"
 Write-Host "NOTE: bundle updated. If the release changed the agent preset, run"
-Write-Host "  & `"$DSH_HOME\profiles\$Profile\node_modules\@adwmc\helm-d\scripts\setup-preset.ps1`""
+Write-Host "  & `"$DSH_HOME\profiles\$Profile\node_modules\@schovest\helm-d\scripts\setup-preset.ps1`""
 Write-Host "to regenerate/refresh .agent-presets/helmd, then restart dsh if it is running."

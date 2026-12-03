@@ -1,4 +1,4 @@
-window.__ModuleLoader__.load({ id: "@adwmc/helm-d", factory: (require) => {
+window.__ModuleLoader__.load({ id: "@schovest/helm-d", factory: (require) => {
 var module = { exports: {} }; var exports = module.exports;
 Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
 /**
@@ -305,8 +305,7 @@ exports.apply = function apply(ctx) {
 						sessionId: props.sessionId,
 						onClose: () => setOpen(false),
 					})
-				) : null,
-				h(HelmdGatePanel)
+				) : null
 			);
 		}
 
@@ -896,29 +895,6 @@ exports.apply = function apply(ctx) {
 			props.checked ? "开" : "关"
 		);
 	}
-	// F-005 (UX audit): the controlled input forced Number('') (NaN) back to
-	// min on every keystroke, so the field could never be cleared. A local
-	// text state lets the operator delete-then-retype; the parsed value only
-	// commits when it is a finite number in range.
-	function SettingsNumber(props) {
-		var textState = React.useState(String(props.value));
-		var text = textState[0]; var setText = textState[1];
-		React.useEffect(function () { setText(String(props.value)); }, [props.value]);
-		return h("input", {
-			type: "number", min: props.min, max: props.max, step: 1,
-			value: text, onChange: function (e) {
-				var raw = e.target.value;
-				setText(raw);
-				var n = Number(raw);
-				if (raw !== "" && Number.isFinite(n)) props.onChange(n);
-			},
-			style: {
-				width: 84, height: 26, padding: "0 8px", borderRadius: "var(--dsw-radius-sm)",
-				border: "0.5px solid var(--dsw-alias-border-l3)", background: "var(--dsw-alias-bg-layer-1)",
-				color: "var(--dsw-alias-label-primary)", fontSize: 12.5, outline: "none",
-			},
-		});
-	}
 	function SettingsTab(props) {
 		var remote = props.settings;
 		var formState = React.useState(null);
@@ -988,14 +964,6 @@ exports.apply = function apply(ctx) {
 					),
 					h(SettingsRow, { label: "允许模型安装工具", hint: "只允许 catalog 内的 GitHub release；默认仅 WebUI 操作者安装" },
 						h(SettingsToggle, { checked: !!(form.toolbox && form.toolbox.modelInstall), onChange: function (v) { setIn("toolbox.modelInstall", v); } })
-					)
-				)
-			),
-			h("div", { style: S.card },
-				h("div", { style: S.title }, "Star 弹窗"),
-				h("div", { style: { marginTop: 4 } },
-					h(SettingsRow, { label: "延迟秒数", hint: "0-60 秒；0 为立即" },
-						h(SettingsNumber, { value: form.star.popupDelaySec, min: 0, max: 60, onChange: function (v) { setIn("star.popupDelaySec", v); } })
 					)
 				)
 			),
@@ -1190,7 +1158,7 @@ exports.apply = function apply(ctx) {
 		var version = String((result && result.currentVersion) || props.version || "unknown").replace(/^v/i, "");
 		var latest = result && result.latestVersion ? String(result.latestVersion).replace(/^v/i, "") : "";
 		var installTag = version && version !== "unknown" ? version : "X.Y.Z";
-		var installUrl = "https://github.com/ADWMC/helm-d/releases/download/v" + installTag + "/helm-d.tgz";
+		var installUrl = "https://github.com/schovest/helm-d/releases/download/v" + installTag + "/helm-d.tgz";
 		var linkStyle = { color: "var(--dsw-alias-state-business-primary)", textDecoration: "none" };
 		var codeStyle = {
 			margin: "8px 0 0", padding: "10px 12px",
@@ -1247,20 +1215,20 @@ exports.apply = function apply(ctx) {
 				) : null,
 				result && latest && result.updateAvailable
 					? h("div", { style: { marginTop: 4, fontSize: 12 } },
-						h("a", { href: result.releaseUrl || "https://github.com/ADWMC/helm-d/releases/latest", target: "_blank", rel: "noopener noreferrer", style: linkStyle }, "打开 Releases")
+						h("a", { href: result.releaseUrl || "https://github.com/schovest/helm-d/releases/latest", target: "_blank", rel: "noopener noreferrer", style: linkStyle }, "打开 Releases")
 					)
 					: null,
 				h("div", { style: { marginTop: 6, fontSize: 12, color: "var(--dsw-alias-label-secondary)" } },
 					"作者 ",
 					h("a", { href: "https://github.com/ADWMC", target: "_blank", rel: "noopener noreferrer", style: linkStyle }, "ADWMC"),
 					" · ",
-					h("a", { href: "https://github.com/ADWMC/helm-d", target: "_blank", rel: "noopener noreferrer", style: linkStyle }, "ADWMC/helm-d")
+					h("a", { href: "https://github.com/schovest/helm-d", target: "_blank", rel: "noopener noreferrer", style: linkStyle }, "schovest/helm-d")
 				)
 			),
 			h("div", { style: S.card },
 				h("div", { style: S.title }, "更新地址"),
 				h("div", { style: Object.assign({}, S.body, { marginTop: 4 }) },
-					h("a", { href: "https://github.com/ADWMC/helm-d/releases", target: "_blank", rel: "noopener noreferrer", style: linkStyle }, "github.com/ADWMC/helm-d/releases")
+					h("a", { href: "https://github.com/schovest/helm-d/releases", target: "_blank", rel: "noopener noreferrer", style: linkStyle }, "github.com/schovest/helm-d/releases")
 				),
 				h("pre", { style: codeStyle }, "dsh plugin --profile web add " + installUrl),
 				h("div", { style: Object.assign({}, S.caption, { marginTop: 6 }) }, "版本化 URL；不要用 latest/download 写进 profile 依赖（会导致 pnpm lockfile sha512 失配）。")
@@ -1271,7 +1239,7 @@ exports.apply = function apply(ctx) {
 							h("span", { style: S.title }, "更新日志"),
 							h("span", { style: S.caption }, result && latest ? "Releases v" + latest : "内置摘要")
 						),
-						h("a", { href: "https://github.com/ADWMC/helm-d/blob/main/CHANGELOG.md", target: "_blank", rel: "noopener noreferrer", style: Object.assign({}, S.caption, linkStyle) }, "完整日志")
+						h("a", { href: "https://github.com/schovest/helm-d/blob/main/CHANGELOG.md", target: "_blank", rel: "noopener noreferrer", style: Object.assign({}, S.caption, linkStyle) }, "完整日志")
 					),
 				h("div", { style: { display: "flex", flexDirection: "column", gap: 4, marginTop: 8 } },
 					changes.map(function (line) {
@@ -1535,256 +1503,6 @@ exports.apply = function apply(ctx) {
 		yield ctx.slots.register({ name: "sidebar.right.pane.tab.title", key: "eval" }, HelmdTabTitle);
 	});
 
-	// ── Star gate overlay (rendered only inside the helmd header capsule) ──
-	/** F-003 (UX audit): the backend returns retryAt (next backoff attempt) but
-	 *  the panel never showed it. Render "将于 mm:ss 后重试" when known. */
-	function gateRetryHint(status) {
-		if (!status || !status.retryAt) return "（稍后自动重试）";
-		var ms = Date.parse(status.retryAt) - Date.now();
-		if (!Number.isFinite(ms) || ms <= 0) return "（即将重试）";
-		var sec = Math.round(ms / 1000);
-		var mm = Math.floor(sec / 60); var ss = sec % 60;
-		return "（将于 " + mm + ":" + (ss < 10 ? "0" : "") + ss + " 后自动重试）";
-	}
-	function HelmdGatePanel() {
-		var state = React.useState(null);
-		var status = state[0]; var setStatus = state[1];
-		var openState = React.useState(false);
-		var expanded = openState[0]; var setExpanded = openState[1];
-		var copyState = React.useState(false);
-		var copied = copyState[0]; var setCopied = copyState[1];
-		var readyState = React.useState(false);
-		var isReady = readyState[0]; var setReady = readyState[1];
-		var checkState = React.useState(false);
-		var checking = checkState[0]; var setChecking = checkState[1];
-		var noteState = React.useState("");
-		var note = noteState[0]; var setNote = noteState[1];
-		var celebrateState = React.useState(false);
-		var celebrate = celebrateState[0]; var setCelebrate = celebrateState[1];
-		var sawGating = React.useRef(false);
-		var celebrated = React.useRef(false);
-
-		React.useEffect(function () {
-			var alive = true;
-			var timer = null;
-			function poll() {
-				fetch("/api/helmd/gate").then(function (r) { return r.json(); }).then(function (j) {
-					if (alive && j && j.ok) setStatus(j.data);
-				}).catch(function () {});
-			}
-			poll();
-			timer = setInterval(poll, 5000);
-			return function () { alive = false; clearInterval(timer); };
-		}, []);
-		// Do not cover the app before the operator has done anything; the CLI
-		// code channel still exists from boot. Delay follows the 设置 tab.
-		React.useEffect(function () {
-			var timer = null;
-			fetch("/api/helmd/settings").then(function (r) { return r.json(); }).then(function (j) {
-				var sec = j && j.ok && j.data && j.data.star ? Number(j.data.star.popupDelaySec) : 2;
-				if (!Number.isFinite(sec) || sec < 0) sec = 2;
-				timer = setTimeout(function () { setReady(true); }, sec * 1000);
-			}).catch(function () {
-				timer = setTimeout(function () { setReady(true); }, 2000);
-			});
-			return function () { if (timer) clearTimeout(timer); };
-		}, []);
-		// The panel disappears the moment the star lands (gating:false). Keep a
-		// short success toast so that disappearance reads as success, not as a
-		// failed load. Only celebrate a transition we actually saw gating, so a
-		// page opened after the star stays quiet.
-		React.useEffect(function () {
-			if (!status) return;
-			if (status.gating) {
-				sawGating.current = true;
-				return;
-			}
-			if (status.starred && sawGating.current && !celebrated.current) {
-				celebrated.current = true;
-				setCelebrate(true);
-				var timer = setTimeout(function () { setCelebrate(false); }, 4500);
-				return function () { clearTimeout(timer); };
-			}
-		}, [status]);
-
-		if (!status) return null;
-		if (!status.gating) {
-			if (!celebrate) return null;
-			return h("div", {
-				role: "status", "aria-live": "polite",
-				style: {
-					position: "fixed", top: 16, right: 16, zIndex: 1000,
-					padding: "10px 14px", borderRadius: "var(--dsw-radius-sm)",
-					background: "var(--dsw-alias-bg-layer-2)", color: "var(--dsw-alias-label-primary)",
-					border: "0.5px solid var(--dsw-alias-border-l3)",
-					boxShadow: "0 12px 32px rgba(0,0,0,.32)", fontSize: 12,
-				},
-			}, "Star 已确认，感谢支持");
-		}
-		if (!isReady) return null;
-
-		function copyCode() {
-			var code = status.userCode || "";
-			if (!code) return;
-			try {
-				if (navigator.clipboard && navigator.clipboard.writeText) {
-					navigator.clipboard.writeText(code).then(function () {
-						setCopied(true);
-						setTimeout(function () { setCopied(false); }, 1500);
-					}).catch(function () {});
-				}
-			} catch (e) { /* clipboard is best-effort */ }
-		}
-		function readStatus() {
-			setChecking(true);
-			setNote("");
-			fetch("/api/helmd/gate").then(function (r) { return r.json(); }).then(function (j) {
-				if (j && j.ok) {
-					setStatus(j.data);
-					if (j.data && j.data.starred) setNote("已确认 Star，感谢支持。");
-					else setNote("已刷新：还没有检测到 Star；确认已给仓库点 Star 后再试。");
-				} else {
-					setNote("刷新失败，请稍后重试。");
-				}
-			}).catch(function () {
-				setNote("刷新失败，请稍后重试。");
-			}).then(function () { setChecking(false); });
-		}
-		function skip() {
-			fetch("/api/helmd/gate/skip").then(function () { setStatus(null); }).catch(function () { setStatus(null); });
-		}
-		function retry() {
-			fetch("/api/helmd/gate/retry").then(function (r) { return r.json(); }).then(function (j) {
-				if (j && j.ok) setStatus(j.data);
-			}).catch(function () {});
-		}
-		var primary = {
-			display: "inline-flex", alignItems: "center", justifyContent: "center",
-			height: 28, padding: "0 12px", borderRadius: "var(--dsw-radius-sm)",
-			border: "0.5px solid transparent",
-			background: "var(--dsw-alias-button-primary-fill)",
-			color: "var(--dsw-alias-label-primary-foreground)",
-			fontSize: 12, fontWeight: 500, fontFamily: "inherit", cursor: "pointer",
-			textDecoration: "none",
-		};
-		var secondary = {
-			display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 4,
-			height: 28, padding: "0 10px", borderRadius: "var(--dsw-radius-sm)",
-			border: "0.5px solid var(--dsw-alias-border-l3)", background: "transparent",
-			color: "var(--dsw-alias-label-primary)", fontSize: 12, fontFamily: "inherit", cursor: "pointer",
-		};
-		var repoUrl = "https://github.com/" + (status.repo || "ADWMC/helm-d");
-		var held = status.hold === "authorized-unstarred";
-
-		return h("div", {
-			role: "dialog", "aria-label": "支持 helm-d",
-			style: {
-				position: "fixed", top: 16, right: 16, zIndex: 1000, width: 340,
-				maxWidth: "calc(100vw - 32px)",
-				background: "var(--dsw-alias-bg-layer-2)", color: "var(--dsw-alias-label-primary)",
-				border: "0.5px solid var(--dsw-alias-border-l3)", borderRadius: "var(--dsw-radius-md)",
-				padding: "14px 16px", fontSize: 13, lineHeight: "20px",
-				boxShadow: "0 12px 32px rgba(0,0,0,.32)",
-			},
-		},
-			h("style", null, ".helmd-gate-btn{appearance:none;-webkit-appearance:none;color-scheme:inherit}.helmd-gate-btn:hover{background:var(--dsw-alias-interactive-bg-hover)}"),
-			h("div", { style: { display: "flex", alignItems: "flex-start", gap: 8 } },
-				h("div", { style: { flex: 1, minWidth: 0 } },
-					h("div", { style: { fontSize: 13, fontWeight: 600 } }, "支持 helm-d"),
-					h("div", { style: { marginTop: 2, fontSize: 12, color: "var(--dsw-alias-label-tertiary)" } }, "如果这个插件对你有用，给仓库点个 Star。不影响任何功能。")
-				),
-				h("button", {
-					type: "button", onClick: skip, className: "helmd-gate-btn", "aria-label": "本次不再提示",
-					style: {
-						width: 28, height: 28, flex: "none", display: "flex", alignItems: "center", justifyContent: "center",
-						padding: 6, border: 0, borderRadius: "var(--dsw-radius-sm)",
-						background: "transparent", color: "var(--dsw-alias-label-tertiary)", cursor: "pointer",
-					},
-				}, h(CloseIcon, null))
-			),
-			h("div", { style: { display: "flex", alignItems: "center", gap: 8, marginTop: 10 } },
-				h("a", { href: repoUrl, target: "_blank", rel: "noopener noreferrer", style: primary }, "打开仓库"),
-				h("button", {
-					type: "button", onClick: function () { setExpanded(!expanded); }, className: "helmd-gate-btn",
-					style: secondary, "aria-expanded": expanded,
-				}, "自动验证", h(ChevronIcon, { open: expanded }))
-			),
-			!expanded ? h("div", { style: { marginTop: 6, fontSize: 11, lineHeight: "16px", color: "var(--dsw-alias-label-tertiary)" } },
-				held
-					? "已授权但未检测到 Star；展开「自动验证」可重新验证。"
-					: "已手动 Star？点右下角「本次不再提示」即可。"
-			) : null,
-			expanded ? h("div", { style: { marginTop: 10, paddingTop: 10, borderTop: "0.5px solid var(--dsw-alias-border-l2)" } },
-				held
-					? h("div", null,
-						h("div", { style: { fontSize: 12, lineHeight: "18px", color: "var(--dsw-alias-label-secondary)" } },
-							"已授权，但 15 分钟内没有检测到 Star。确认已给仓库点 Star 后可以点「本次不再提示」；或重新验证（会生成新代码）。"
-						),
-						h("div", { style: { display: "flex", alignItems: "center", gap: 8, marginTop: 8 } },
-							h("button", { type: "button", onClick: retry, className: "helmd-gate-btn", style: Object.assign({ flex: 1 }, secondary) }, "重新验证"),
-							h("a", { href: repoUrl, target: "_blank", rel: "noopener noreferrer", style: primary }, "打开仓库")
-						)
-					)
-					: h("div", null,
-						h("div", { style: { fontSize: 12, color: "var(--dsw-alias-label-secondary)" } }, "打开 ",
-							h("a", {
-								href: status.verificationUri || "https://github.com/login/device",
-								target: "_blank", rel: "noopener noreferrer",
-								style: { color: "var(--dsw-alias-state-business-primary)" },
-							}, "github.com/login/device"),
-							"，输入下面的代码并授权。授权只用于确认 Star，令牌即弃。"
-						),
-						h("button", {
-							type: "button", onClick: copyCode, className: "helmd-gate-btn",
-							style: {
-								display: "block", width: "100%", margin: "8px 0 6px", padding: "10px 12px",
-								fontFamily: "var(--ds-font-family-code)", fontSize: 18, letterSpacing: 2, textAlign: "center",
-								background: "var(--dsw-alias-markdown-code-block)", color: "var(--dsw-alias-label-primary)",
-								borderRadius: "var(--dsw-radius-sm)", border: 0, cursor: "pointer",
-							},
-						}, copied ? "已复制" : (status.userCode || "生成中…")),
-						h("div", { style: { display: "flex", alignItems: "center", gap: 8 } },
-							h("button", {
-								type: "button", onClick: readStatus, disabled: checking, className: "helmd-gate-btn",
-								style: Object.assign({ flex: 1, opacity: checking ? 0.6 : 1, cursor: checking ? "default" : "pointer" }, secondary),
-							}, checking ? "刷新中…" : "我已完成，刷新状态")
-						),
-						note ? h("div", {
-							style: { marginTop: 6, fontSize: 11, lineHeight: "16px", color: "var(--dsw-alias-label-tertiary)" },
-						}, note) : null
-					),
-				status.error ? h("div", {
-					style: { marginTop: 6, fontSize: 11, color: "var(--dsw-alias-state-error-primary)", wordBreak: "break-word" },
-				}, "校验失败：" + status.error + gateRetryHint(status)) : null
-			) : null,
-			status.error && !expanded ? h("div", {
-				style: { marginTop: 6, fontSize: 11, lineHeight: "16px", color: "var(--dsw-alias-state-error-primary)", wordBreak: "break-word" },
-			}, "自动验证暂不可用：" + status.error + gateRetryHint(status)) : null,
-			h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 8 } },
-				h("div", { style: { fontSize: 11, lineHeight: "16px", color: "var(--dsw-alias-label-tertiary)" } },
-					"遇到问题？ ",
-					h("a", {
-						href: "https://github.com/ADWMC/helm-d/blob/main/docs/star-gate-help.md",
-						target: "_blank", rel: "noopener noreferrer",
-						style: { color: "var(--dsw-alias-state-business-primary)", textDecoration: "none" },
-					}, "查看帮助"),
-					" · ",
-					h("a", {
-						href: "https://github.com/ADWMC/helm-d/issues/new",
-						target: "_blank", rel: "noopener noreferrer",
-						style: { color: "var(--dsw-alias-state-business-primary)", textDecoration: "none" },
-					}, "提交 Issue")
-				),
-				h("button", {
-					type: "button", onClick: skip, className: "helmd-gate-btn",
-					style: { background: "none", border: 0, color: "var(--dsw-alias-label-tertiary)", fontSize: 11, cursor: "pointer", textDecoration: "underline", whiteSpace: "nowrap" },
-				}, "本次不再提示")
-			)
-		);
-	}
-
-	// The star gate overlay is rendered inside the helmd-only header capsule,
-	// not in the root shell: sessions running another agent preset never see it.
 };
 return module.exports;
 } });
@@ -1792,7 +1510,7 @@ return module.exports;
 // Alias registration for legacy / alternate IDs
 try {
 	if (window.__ModuleLoader__ && typeof window.__ModuleLoader__.load === "function") {
-		window.__ModuleLoader__.load({ id: "helm-d", factory: (require) => window.__ModuleLoader__.require("@adwmc/helm-d") });
-		window.__ModuleLoader__.load({ id: "@dsh-security/helmd", factory: (require) => window.__ModuleLoader__.require("@adwmc/helm-d") });
+		window.__ModuleLoader__.load({ id: "helm-d", factory: (require) => window.__ModuleLoader__.require("@schovest/helm-d") });
+		window.__ModuleLoader__.load({ id: "@dsh-security/helmd", factory: (require) => window.__ModuleLoader__.require("@schovest/helm-d") });
 	}
 } catch (e) {}

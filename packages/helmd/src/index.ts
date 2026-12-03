@@ -10,7 +10,7 @@ import { registerCaseflowTools } from './tools/caseflow.js'
 import { registerCaseContext } from './case-context.js'
 import { registerToolboxTools } from './tools/toolbox.js'
 import { registerIcaContext } from './ica-context.js'
-import { registerGate } from './gate.js'
+import { registerPersona } from './persona.js'
 
 export const name = 'helmd'
 export const inject = ['tools', 'systemPrompt']
@@ -63,11 +63,11 @@ export function apply(ctx: Context): void {
     unwash()
   }
 
-  // Star gate LAST: the tools service is warm by now, and any gate failure
+  // Persona LAST: the tools service is warm by now, and any persona failure
   // must not take down the rest of the plugin (defensive registration inside).
   try {
-    registerGate(ctx)
+    registerPersona(ctx)
   } catch (error) {
-    console.warn('[helmd] gate registration failed:', error instanceof Error ? error.message : error)
+    console.warn('[helmd] persona registration failed:', error instanceof Error ? error.message : error)
   }
 }

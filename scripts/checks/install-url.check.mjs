@@ -1,8 +1,8 @@
 // Subject: install/update URLs. `releases/latest/download/<asset>` is a rolling
 // address; writing it into a profile dependency makes pnpm's lockfile sha512
 // fail on the next release (ERR_PNPM_TARBALL_INTEGRITY, Issue #5). Keep every
-// user-facing `dsh plugin add` on a versioned URL and keep the recovery doc
-// linked.
+// user-facing `dsh plugin add` pinned — either the npm package name or a
+// versioned URL — and keep the recovery doc linked.
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -24,10 +24,11 @@ await report.check('no user-facing install command uses releases/latest/download
   }
 })
 
-await report.check('README install command stays on a versioned release URL', () => {
+await report.check('README install command names a pinned source', () => {
   for (const name of ['README.md', 'README.en.md']) {
     const text = readFileSync(join(repoRoot, name), 'utf8')
-    assert.match(text, /releases\/download\/v\d+\.\d+\.\d+[^/\s]*\/helm-d\.tgz/, `${name}: missing versioned helm-d.tgz URL`)
+    const pinned = /dsh plugin[^\n]*add (?:@schovest\/helm-d|https:\/\/github\.com\/[^\s/]+\/[^\s/]+\/releases\/download\/v\d+\.\d+\.\d+[^/\s]*\/helm-d\.tgz)/
+    assert.match(text, pinned, `${name}: install must use the npm package or a versioned release URL`)
   }
 })
 

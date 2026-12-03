@@ -23,17 +23,17 @@ await report.check('defaults are returned when no settings file exists', () => {
 })
 
 await report.check('saveSettings deep-merges, clamps and persists', () => {
-  const saved = settings.saveSettings({ intercept: { enabled: false }, star: { popupDelaySec: -5 } })
+  const saved = settings.saveSettings({ intercept: { enabled: false }, toolbox: { modelInstall: true } })
   assert.equal(saved.intercept.enabled, false)
-  assert.equal(saved.star.popupDelaySec, 0)
+  assert.equal(saved.toolbox.modelInstall, true)
   assert.equal(saved.advisory.autonomyPacket, true, 'untouched group keeps its value')
   const onDisk = JSON.parse(readFileSync(settings.settingsPath(), 'utf8'))
   assert.equal(onDisk.intercept.enabled, false)
 })
 
 await report.check('invalid values fall back to defaults instead of breaking', () => {
-  const saved = settings.saveSettings({ star: { popupDelaySec: 'x' }, advisory: { nextActionNudge: 'yes' } })
-  assert.equal(saved.star.popupDelaySec, settings.DEFAULT_SETTINGS.star.popupDelaySec)
+  const saved = settings.saveSettings({ toolbox: { modelInstall: 'yes' }, advisory: { nextActionNudge: 'yes' } })
+  assert.equal(saved.toolbox.modelInstall, settings.DEFAULT_SETTINGS.toolbox.modelInstall)
   assert.equal(saved.advisory.nextActionNudge, true)
 })
 

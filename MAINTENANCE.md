@@ -2,6 +2,8 @@
 
 面向 helmd 仓库维护者的操作手册：改什么、怎么发、哪里有坑。所有流程均在本仓库实测过。
 
+> 本仓库是 [ADWMC/helm-d](https://github.com/ADWMC/helm-d) 的 fork，发布名 `@schovest/helm-d`：已移除 Star 提示面板、GitHub 设备流验证与 `gate-state.json` / `gate-code.txt`。下列流程除包名、资产名与仓库地址外与上游一致。
+
 ---
 
 ## 1. 架构速查
@@ -9,21 +11,21 @@
 ```
 用户会话
    └── Preset = bundle 声明的一行组合（dsh >= 0.1.7，无部署目录）
-          └── 引用 @adwmc/helm-d bundle
+          └── 引用 @schovest/helm-d bundle
                  └── Profile (~/.dsh/profiles/web/node_modules/)  ← 包（能力层）
 ```
 
 | 层 | 谁写入 | 内容 |
 |----|--------|------|
 | Profile | `dsh plugin add` / `update.ps1` | 14 个编排工具（路由/知识 4 + Case 生命周期/假设 8 + toolbox 2）、bootstrap 收窄、运行时钩子层、封印参考资料与工作台 UI |
-| Preset | 随包分发 `preset.generated.patch.yml`（宿主经 `dsh.bundle.patch` 读取） | 一行 `@deepseek-ai/dsh-agent-preset` 组合：luna persona、激活词 `helmd`、宿主全套工具行 + `@adwmc/helm-d/agent` |
+| Preset | 随包分发 `preset.generated.patch.yml`（宿主经 `dsh.bundle.patch` 读取） | 一行 `@deepseek-ai/dsh-agent-preset` 组合：luna persona、激活词 `helmd`、宿主全套工具行 + `@schovest/helm-d/agent` |
 
 **单一事实源表**
 
 | 数据 | 唯一编辑点 | 自动流向 |
 |------|-----------|---------|
 | persona 文本 | `packages/helmd/presets/profiles/ds4.1f.md` | `build-profiles.mjs` → `profiles.dat` → 运行时 section；`persona.txt` 仅做 preset sanity，不是运行时文本源 |
-| preset 平台行 | 宿主内置 `standard` | `gen-preset.mjs` 读取宿主 `standard.patch.yml`（npm 全局/PATH 的 `<dsh>/node_modules/@deepseek-ai/dsh-web-app/presets/`，或桌面版 `resources/app.asar` 内的 `dsh/node_modules/…`，见「受支持宿主区间」），保留宿主全部行，只替换 persona 行内容、改写组合行头（`preset-helmd` / `id: helmd` / `order` / `description` 取自 `packages/helmd/presets/preset.yml`）、末尾追加 `@adwmc/helm-d/agent` 行。安装/更新脚本在目标机再次生成（bundle 内 `scripts/gen-preset.mjs` 走 `--out`），生成失败才保留 tgz 快照 |
+| preset 平台行 | 宿主内置 `standard` | `gen-preset.mjs` 读取宿主 `standard.patch.yml`（npm 全局/PATH 的 `<dsh>/node_modules/@deepseek-ai/dsh-web-app/presets/`，或桌面版 `resources/app.asar` 内的 `dsh/node_modules/…`，见「受支持宿主区间」），保留宿主全部行，只替换 persona 行内容、改写组合行头（`preset-helmd` / `id: helmd` / `order` / `description` 取自 `packages/helmd/presets/preset.yml`）、末尾追加 `@schovest/helm-d/agent` 行。安装/更新脚本在目标机再次生成（bundle 内 `scripts/gen-preset.mjs` 走 `--out`），生成失败才保留 tgz 快照 |
 | 工具代码 | `packages/helmd/src/*.ts` | `pnpm build` → dist |
 | 依赖 cohort | `pnpm-workspace.yaml` `overrides`（编译期全家 + cordis + schemastery；与目标宿主同代，当前 `0.2.1-rc.2` / cordis `4.0.4` / schemastery `3.18.4`） | `pnpm install` → `pnpm-lock.yaml` + node_modules；`pnpm peers check` 必须无问题（跨 cohort peer = 迁移未完成）。宿主真实形状由 `pnpm test:checks` 的 host-seam 那几份直接跑在装机宿主包上把关，编译期 cohort 落后不会伪装成绿。钉宿主时留意 launcher 的 `^0.2.0-rc.N` 会让嵌套宿主包上浮一档，`dsh --version` 只反映 launcher。0.2 起 peer 必须按元组分段、每段带该元组最低预发布比较子（当前 `>=0.1.5-rc.1 <0.2.0-0 || >=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-alpha.1 <0.2.2-0 || >=0.2.2-alpha.2 <0.2.3-0`）——plain node-semver 只有比较子与版本同 [major,minor,patch] 元组且带预发布时才准入预发布，宽范围会漏掉整个 0.2.1/0.2.2 预发布线；`dsh-code-runtime` 已改名为 `dsh-ptc-runtime` |
 | 领域文档 | `packages/helmd/references/` | 直接打包 |
@@ -31,7 +33,7 @@
 | 安装脚本 | 根目录 `install.{ps1,sh,bat}` | 随仓库分发（不进 tgz） |
 | 更新脚本 | `scripts/update.{ps1,sh}` | 仅仓库，随 git 分发 |
 
-> ⚠️ **禁止手改 `packages/helmd/preset.generated.patch.yml`**。平台行必须从当前宿主 `standard` 生成，否则 `pwsh`、`read` 等工具会缺失或在升级后漂移。两面的归属是分开的：host 面 `cordis.patch.yml` 挂**裸包名** `helm-d`（导出解析到 `dist/health.js`，只注册设置命名空间），agent 面主插件由 preset 末行的 `@adwmc/helm-d/agent` 声明（2026-09-11 起如此。此前 host 行写深路径 `helm-d/dist/health.js`，宿主 `client-modules` 的 `exactPackageSpecifier` 只认 `@scope/name` 两段，于是包的 `dsh.client` 从未被发现、设置卡片永远不出现——浏览器半边不是没跑，是没进模块图）。生成器内建断言：输出行集合 = 宿主 standard 行 + `helmd`、无重复 id、组合行已改写为 `preset-helmd` / `id: helmd`、声明 `@deepseek-ai/dsh-agent-preset`、persona 含激活词 `helmd online`、且 `helm-d` 恰好出现一次，违者构建即红。
+> ⚠️ **禁止手改 `packages/helmd/preset.generated.patch.yml`**。平台行必须从当前宿主 `standard` 生成，否则 `pwsh`、`read` 等工具会缺失或在升级后漂移。两面的归属是分开的：host 面 `cordis.patch.yml` 挂**裸包名** `@schovest/helm-d`（导出解析到 `dist/health.js`，只注册设置命名空间），agent 面主插件由 preset 末行的 `@schovest/helm-d/agent` 声明（2026-09-11 起如此。此前 host 行写深路径 `helm-d/dist/health.js`，宿主 `client-modules` 的 `exactPackageSpecifier` 只认 `@scope/name` 两段，于是包的 `dsh.client` 从未被发现、设置卡片永远不出现——浏览器半边不是没跑，是没进模块图）。生成器内建断言：输出行集合 = 宿主 standard 行 + `helmd`、无重复 id、组合行已改写为 `preset-helmd` / `id: helmd`、声明 `@deepseek-ai/dsh-agent-preset`、persona 含激活词 `helmd online`、且 `helm-d` 恰好出现一次，违者构建即红。
 
 ### 1.1 宿主兼容样本（`0.2.0-rc.1` – `0.2.2-rc.5` 全部已发布版本，另含 `0.2.3-alpha.1/.2`）
 
@@ -50,13 +52,13 @@ git status --porcelain            # 必须干净
 # 0.5 检查（必须在封包前跑：build-sealed 会把 dist 移进 .real，检查只认明文 dist）
 pnpm build
 pnpm typecheck
-pnpm test:checks                  # 当前检查集 43 项；任何 SKIP 单独记录
+pnpm test:checks                  # 当前检查集 42 项；任何 SKIP 单独记录
 
 # 1. bump 版本号（唯一位置）
 node -e "const fs=require('fs');const p='packages/helmd/package.json';const pkg=JSON.parse(fs.readFileSync(p,'utf8'));pkg.version='X.Y.Z';fs.writeFileSync(p,JSON.stringify(pkg,null,2)+'\n')"
 
 # 2. 打包（自动同步 preset 源）
-.\scripts\repack.ps1              # 输出 adwmc-helm-d-X.Y.Z.tgz + helm-d.tgz + helmd.tgz 别名
+.\scripts\repack.ps1              # 输出 schovest-helm-d-X.Y.Z.tgz + helm-d.tgz + helmd.tgz 别名
 
 # 3. 隔离验证安装（在新建 DSH_HOME 中执行，不改操作者的 web profile；同版本会被 pnpm 跳过，见 §5）
 dsh plugin --profile web add "<绝对路径>\dist-tgz\helmd.tgz"
@@ -69,16 +71,16 @@ git push && git push origin vX.Y.Z
 #    title = "helm-d vX.Y.Z — 主题"；正文从 CHANGELOG 对应段复制；资产恰好 3 个 tgz；
 #    发布后不得替换已上传 asset（静默重传用户无法察觉）；安装命令一律版本化 URL。
 gh release create vX.Y.Z `
-  "dist-tgz\adwmc-helm-d-X.Y.Z.tgz" `
+  "dist-tgz\schovest-helm-d-X.Y.Z.tgz" `
   "dist-tgz\helm-d.tgz" `
   "dist-tgz\helmd.tgz" `
   --title "helm-d vX.Y.Z — ..." --notes-file "release-notes-X.Y.Z.md"
 Remove-Item "release-notes-X.Y.Z.md"
 
 # 6. 发布后核验（四条都要绿）
-gh api repos/ADWMC/helm-d/releases/latest -q '.tag_name, (.assets|length)'   # = X.Y.Z, 3
-gh api repos/ADWMC/helm-d/releases/tags/vX.Y.Z -q '.published_at, (.assets[].updated_at)'  # updated 贴近 published，非几天后
-Invoke-WebRequest -Method Head "https://github.com/ADWMC/helm-d/releases/download/vX.Y.Z/helmd.tgz"  # 200
+gh api repos/schovest/helm-d/releases/latest -q '.tag_name, (.assets|length)'   # = X.Y.Z, 3
+gh api repos/schovest/helm-d/releases/tags/vX.Y.Z -q '.published_at, (.assets[].updated_at)'  # updated 贴近 published，非几天后
+Invoke-WebRequest -Method Head "https://github.com/schovest/helm-d/releases/download/vX.Y.Z/helmd.tgz"  # 200
 .\scripts\update.ps1                                                          # installed == latest
 ```
 
@@ -95,7 +97,7 @@ Invoke-WebRequest -Method Head "https://github.com/ADWMC/helm-d/releases/downloa
 > ⚠️ **改名记录（@dsh-security/helmd → @adwmc/helm-d，2026-09）**：无 scope 的 `helm-d` 被 npm
 > 以防拼写抢注拒绝（与 helmet 过近），定名 `@adwmc/helm-d`。update 脚本会先解析最新 tag，再下载
 > `releases/download/v<tag>/helmd.tgz` 到本地缓存后安装，不会把滚动地址写进 profile。当前 release
-> 资产保持 3 件 tgz：`adwmc-helm-d-X.Y.Z.tgz` + `helm-d.tgz` + `helmd.tgz`；两个别名只用于手工下载/
+> 资产保持 3 件 tgz：`schovest-helm-d-X.Y.Z.tgz` + `helm-d.tgz` + `helmd.tgz`；两个别名只用于手工下载/
 > 兼容旧链接，installer 脚本仍随仓库根目录提供，不再作为 release 资产上传。
 
 ## 3. 改人格 / preset 的流程
@@ -104,7 +106,7 @@ Invoke-WebRequest -Method Head "https://github.com/ADWMC/helm-d/releases/downloa
 2. `.\scripts\repack.ps1`（自动执行 gen-preset 生成 `packages/helmd/preset.generated.patch.yml`）
 3. 本机生效：重启 dsh 即可——preset 随包组合，没有部署目录要抄。现役 profile 若是指向 `packages/helmd` 的开发符号链接，repack 完就是最新；商店/压缩包安装的用户跑一次
    ```powershell
-   & "$env:USERPROFILE\.dsh\profiles\web\node_modules\@adwmc\helm-d\scripts\setup-preset.ps1"
+   & "$env:USERPROFILE\.dsh\profiles\web\node_modules\@schovest\helm-d\scripts\setup-preset.ps1"
    ```
    （它只在包内重生成 `preset.generated.patch.yml`，不写 `~/.dsh` 任何位置）
 4. 重启会话选 `helmd` preset 验证（见 §8 护栏断言）
@@ -146,7 +148,7 @@ Invoke-WebRequest -Method Head "https://github.com/ADWMC/helm-d/releases/downloa
 
 | 坑 | 症状 | 对策 |
 |----|------|------|
-| pnpm 同版本跳装 | add 显示 Done 但内容没换 | bump 版本，或删 `profiles\web\node_modules\@adwmc\helm-d` + 删 deps 条目再 add |
+| pnpm 同版本跳装 | add 显示 Done 但内容没换 | bump 版本，或删 `profiles\web\node_modules\@schovest\helm-d` + 删 deps 条目再 add |
 | 相对路径 ENOENT | `dsh plugin add ..\x.tgz` 找不到文件 | dsh 在 profile 目录里解析路径，**永远绝对路径** |
 | `node -e` argv 索引 | 内联脚本报 bad-path/静默失败 | `-e` 模式参数从 `process.argv[1]` 起；脚本文件模式才是 `[2]` |
 | PowerShell `(if ...)` 表达式 | PS5 运行时报 "'if' is not recognized" | if 结果赋变量再拼接；发布前用 Parser::ParseFile 验语法 |
@@ -183,12 +185,12 @@ update 每次运行都执行旧包清扫：剥 deps 里非 helmd 的 `@helm-d/*`
 ```
 repo            C:\Users\Administrator\Documents\GitHub\helm-d
 registry fork   D:\Reverse\awesome-dsh-plugin（origin=fork，upstream=awesome-dsh-plugin/awesome-dsh-plugin）
-profile         %USERPROFILE%\.dsh\profiles\web\   （node_modules\@adwmc\helm-d → 开发符号链接指向 packages\helmd）
+profile         %USERPROFILE%\.dsh\profiles\web\   （node_modules\@schovest\helm-d → 开发符号链接指向 packages\helmd）
 preset          随包 packages\helmd\preset.generated.patch.yml（dsh >= 0.1.7 无 .agent-presets 部署目录）
 宿主 dsh        %APPDATA%\npm\node_modules\@deepseek-ai\dsh（版本以 `dsh --version` 为准；标准 preset 在其 node_modules\@deepseek-ai\dsh-web-app\presets\standard.patch.yml）
 tgz 缓存        %USERPROFILE%\.dsh\.tgz-cache\
-版本化下载      https://github.com/ADWMC/helm-d/releases/download/vX.Y.Z/helmd.tgz（profile 依赖用这个）
-latest 别名    https://github.com/ADWMC/helm-d/releases/latest/download/helmd.tgz（仅手工/兼容旧链接，勿写入 lockfile）
+版本化下载      https://github.com/schovest/helm-d/releases/download/vX.Y.Z/helmd.tgz（profile 依赖用这个）
+latest 别名    https://github.com/schovest/helm-d/releases/latest/download/helmd.tgz（仅手工/兼容旧链接，勿写入 lockfile）
 商店页          https://dshmarket.com/p/ADWMC/helm-d--packages-helmd/
 PR #2708        已合并 (2026-08-23)
 当前版本        见 packages/helmd/package.json（以它为准，勿信记忆）
@@ -204,7 +206,7 @@ PR #2708        已合并 (2026-08-23)
 - [ ] `repack` 后 tgz 为 12 文件封印形态：`payload.dat` 仅含运行时 `.real/` 模块与预设/安装脚本（不含旧领域工具或领域脚本），不含 `presets/persona.txt`、`presets/profiles/`、明文 `scripts/`；含 `preset.generated.patch.yml` + `presets/preset.yml` + `presets/profiles.dat`，且**不再**含任何 `agent.cordis.yml`
 - [ ] `verify-pack --require-sealed` 解封 `payload.dat`，确认 `scripts/gen-preset.mjs` / `setup-preset.{ps1,sh}` 与两个真实入口都在（缺失即红）
 - [ ] setup-preset 从安装位置跑通，输出 `unchanged:`（即与仓库产物逐字节一致）
-- [ ] `dsh web --dump-config` 里出现 `- id: preset-helmd` / `config: id: helmd` / 末行 `@adwmc/helm-d/agent`，且 preset 的 plugins 行集合 = 宿主 standard 行 + `helmd`（0.1.7 的挂载证明，不需要开真机会话）
+- [ ] `dsh web --dump-config` 里出现 `- id: preset-helmd` / `config: id: helmd` / 末行 `@schovest/helm-d/agent`，且 preset 的 plugins 行集合 = 宿主 standard 行 + `helmd`（0.1.7 的挂载证明，不需要开真机会话）
 - [ ] release 3 个资产齐全 + 稳定别名 200
 - [ ] **preset 护栏**（每次改动 `preset.generated.patch.yml` 产物后）：新开 helmd-preset 测试会话，读首条 `request/header`——首轮 tools 恰为 `[pwsh, read]`（Windows）或 `[bash, read]`（Linux/macOS），晋升后全量目录含 helmd 域工具 + 平台工具且 ≥60 个。不达标立即回滚 `.bak` 并查 `docs/incident-2026-08-26-preset-stale-generation.md` §4
   - 产物结构那一半已自动跑：自动修复后 `health.autoHeal` 会带 `artifact check OK (N rows …)`（行集合 = 宿主 standard + helmd、无重复 id、helmd 行恰好一次、persona 激活行在）——失败会写成 `ARTIFACT CHECK FAILED: …`

@@ -31,7 +31,7 @@ process.env.HELMD_PRESET_PATCH = presetProbe
 const report = createReporter('api-routes')
 
 const ROUTE_BASE = '/api/helmd'
-const ROUTES = ['tools', 'intercept', 'profile', 'update', 'gate/retry', 'settings', 'tools/catalog', 'tools/update', 'tools/mirror', 'case/sarif', 'case/report']
+const ROUTES = ['tools', 'intercept', 'profile', 'update', 'settings', 'tools/catalog', 'tools/update', 'tools/mirror', 'case/sarif', 'case/report']
 
 /** Registry contents, reachable only through register/schemas — no layer internals. */
 const registered = []
@@ -224,13 +224,13 @@ await report.check('GET/POST /settings round-trips and clamps through the store'
   const initial = await call(`${ROUTE_BASE}/settings`)
   assert.equal(initial.status, 200)
   assert.equal(initial.payload.data.intercept.enabled, true)
-  const saved = await post(`${ROUTE_BASE}/settings`, { star: { popupDelaySec: 9 }, advisory: { nextActionNudge: false } })
+  const saved = await post(`${ROUTE_BASE}/settings`, { intercept: { enabled: false }, advisory: { nextActionNudge: false } })
   assert.equal(saved.status, 200)
-  assert.equal(saved.payload.data.star.popupDelaySec, 9)
+  assert.equal(saved.payload.data.intercept.enabled, false)
   assert.equal(saved.payload.data.advisory.nextActionNudge, false)
-  assert.equal(saved.payload.data.intercept.enabled, true, 'untouched group survives the patch')
+  assert.equal(saved.payload.data.advisory.autonomyPacket, true, 'untouched key survives the patch')
   const onDisk = JSON.parse(readFileSync(join(process.env.DSH_HOME, 'storages', 'helmd', 'settings.json'), 'utf8'))
-  assert.equal(onDisk.star.popupDelaySec, 9)
+  assert.equal(onDisk.intercept.enabled, false)
 })
 
 await report.check('POST /case/findings updates triage and rejects invalid status', async () => {

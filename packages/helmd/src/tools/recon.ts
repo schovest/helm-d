@@ -5,7 +5,7 @@
 import type { Context } from '@deepseek-ai/cordis'
 import { defineTool } from '@deepseek-ai/dsh-tools'
 import { readFileSync } from 'node:fs'
-import { requestText } from '../star-gate.js'
+import { requestText } from '../http.js'
 import { getCase, saveEvidence } from '../case.js'
 import {
   ReconLimiter, addAsset, addAssets, checkReconTarget, coverageLine, loadAssets,

@@ -124,7 +124,7 @@ await report.check('local lab PoC sends positive and negative requests and recor
 })
 
 await report.check('cross-origin redirects strip credentials, same-origin redirects keep them', async () => {
-  const { requestText } = await import(pathToFileURL(join(distDir, 'star-gate.js')).href)
+  const { requestText } = await import(pathToFileURL(join(distDir, 'http.js')).href)
   let forwarded = {}
   const destination = createServer((req, res) => {
     forwarded = { auth: req.headers.authorization, cookie: req.headers.cookie }
@@ -153,7 +153,7 @@ await report.check('cross-origin redirects strip credentials, same-origin redire
 })
 
 await report.check('HTTP through a CONNECT proxy uses an HTTP-compatible agent', async () => {
-  const { requestText } = await import(pathToFileURL(join(distDir, 'star-gate.js')).href)
+  const { requestText } = await import(pathToFileURL(join(distDir, 'http.js')).href)
   const target = createServer((_req, res) => res.end('proxied HTTP'))
   const proxy = createServer()
   proxy.on('connect', (_req, downstream) => {

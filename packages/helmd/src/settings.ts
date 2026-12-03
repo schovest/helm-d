@@ -28,10 +28,6 @@ export interface HelmdSettings {
     /** 引用证据至少一条是 Case 中带元数据的分析观察；不认证导入内容。 */
     requireToolEvidence: boolean
   }
-  star: {
-    /** Star 弹窗延迟秒数。 */
-    popupDelaySec: number
-  }
   toolbox: {
     /** 允许模型通过 toolbox 工具安装 catalog 内的 release（默认仅 UI/操作者安装）。 */
     modelInstall: boolean
@@ -41,17 +37,10 @@ export interface HelmdSettings {
 export const DEFAULT_SETTINGS: HelmdSettings = {
   intercept: { enabled: true },
   advisory: { autonomyPacket: true, nextActionNudge: true, requireDocRead: true, requireToolEvidence: true },
-  star: { popupDelaySec: 2 },
   toolbox: { modelInstall: false },
 }
 
 type Mutable<T> = { -readonly [K in keyof T]: T[K] }
-
-function clampNumber(value: unknown, min: number, max: number, fallback: number): number {
-  const n = typeof value === 'number' ? value : Number(value)
-  if (!Number.isFinite(n)) return fallback
-  return Math.max(min, Math.min(max, Math.trunc(n)))
-}
 
 function clampBool(value: unknown, fallback: boolean): boolean {
   return typeof value === 'boolean' ? value : fallback
@@ -61,7 +50,6 @@ function normalizeSettings(raw: unknown): HelmdSettings {
   const src = (raw !== null && typeof raw === 'object' ? raw : {}) as Record<string, any>
   const intercept = (src.intercept !== null && typeof src.intercept === 'object' ? src.intercept : {}) as Record<string, any>
   const advisory = (src.advisory !== null && typeof src.advisory === 'object' ? src.advisory : {}) as Record<string, any>
-  const star = (src.star !== null && typeof src.star === 'object' ? src.star : {}) as Record<string, any>
   const d = DEFAULT_SETTINGS
   return {
     intercept: { enabled: clampBool(intercept.enabled, d.intercept.enabled) },
@@ -71,7 +59,6 @@ function normalizeSettings(raw: unknown): HelmdSettings {
       requireDocRead: clampBool(advisory.requireDocRead, d.advisory.requireDocRead),
       requireToolEvidence: clampBool(advisory.requireToolEvidence, d.advisory.requireToolEvidence),
     },
-    star: { popupDelaySec: clampNumber(star.popupDelaySec, 0, 60, d.star.popupDelaySec) },
     toolbox: { modelInstall: clampBool(src.toolbox?.modelInstall, d.toolbox.modelInstall) },
   }
 }
@@ -97,7 +84,6 @@ export function saveSettings(patch: unknown): HelmdSettings {
   const merged = {
     intercept: { ...current.intercept, ...(src.intercept !== null && typeof src.intercept === 'object' ? src.intercept : {}) },
     advisory: { ...current.advisory, ...(src.advisory !== null && typeof src.advisory === 'object' ? src.advisory : {}) },
-    star: { ...current.star, ...(src.star !== null && typeof src.star === 'object' ? src.star : {}) },
     toolbox: { ...current.toolbox, ...(src.toolbox !== null && typeof src.toolbox === 'object' ? src.toolbox : {}) },
   }
   const next = normalizeSettings(merged)

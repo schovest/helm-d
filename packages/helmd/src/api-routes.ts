@@ -8,13 +8,12 @@
 //   GET /api/helmd/profile   → armor profile catalog + active id
 //   POST /api/helmd/profile  → hot-switch the active armor profile {"id":"..."}
 //   GET /api/helmd/update    → installed vs latest release (GitHub → npm)
-//   GET /api/helmd/gate/retry → clear a hold/backoff and request a new device code
 
 import type { Context } from '@deepseek-ai/cordis'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import fs from 'node:fs'
-import { gateStatus, retryFlow, skipThisLaunch, switchProfile } from './gate.js'
+import { switchProfile } from './persona.js'
 import { profileStatus } from './profile.js'
 import { checkForUpdate } from './update-check.js'
 import { listCasesOnDisk, loadHypotheses, countEvidence, loadFindings, assessFindings, listEvidence, getCase, updateFinding, renderSarif, findingTrend, renderCaseReport } from './case.js'
@@ -247,16 +246,6 @@ export function registerHelmdApi(ctx: Context, getHealth?: () => unknown): void 
   get(`${ROUTE_BASE}/intercept`, () => {
     return getInterceptStats()
   })
-
-  // Star gate: status snapshot + skip-for-this-launch (web gate panel data).
-  get(`${ROUTE_BASE}/gate`, () => {
-    return gateStatus()
-  })
-  get(`${ROUTE_BASE}/gate/skip`, () => {
-    skipThisLaunch()
-    return gateStatus()
-  })
-  get(`${ROUTE_BASE}/gate/retry`, () => retryFlow())
 
   // Armor profile switch. GET enumerates the sealed catalog and marks the
   // active entry; POST swaps the live persona section (no host restart).

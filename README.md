@@ -12,7 +12,6 @@
 14 个编排工具 · 353 篇参考正文 + 9 个索引 · 证据链入链 · 四档破甲热切换
 
 [![Release](https://img.shields.io/github/v/release/ADWMC/helm-d?style=flat-square&label=release)](https://github.com/ADWMC/helm-d/releases)
-[![Stars](https://img.shields.io/github/stars/ADWMC/helm-d?style=flat-square&logo=github&label=stars)](https://github.com/ADWMC/helm-d/stargazers)
 [![CI](https://github.com/ADWMC/helm-d/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ADWMC/helm-d/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-blue?style=flat-square)](LICENSE)
 [![views](https://hits.sh/github.com/ADWMC/helm-d.svg?label=views&color=2563eb&style=flat-square)](https://hits.sh/github.com/ADWMC/helm-d/)
@@ -23,6 +22,8 @@
 </div>
 
 > **仅用于自有资产或已获授权的安全评估。** 完整法律条款见 [DISCLAIMER.md](DISCLAIMER.md)。
+
+> 本仓库是 [ADWMC/helm-d](https://github.com/ADWMC/helm-d) 的 fork（`@schovest/helm-d` 0.8.0）：移除 Star 提示面板、GitHub 设备流验证与相关设置项；其余功能与资料不变。
 
 ## 赞助商
 
@@ -68,15 +69,13 @@ helm-d 是 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) �
 **前提**：Node >= 22.19，已安装 [`dsh`](https://github.com/deepseek-ai/deepseek-harness) CLI。
 
 ```bash
-dsh plugin --profile web add https://github.com/ADWMC/helm-d/releases/download/v0.7.1/helm-d.tgz
+dsh plugin --profile web add @schovest/helm-d
 dsh web
 ```
 
-> 安装/更新请使用带 `vX.Y.Z` 的版本化 URL。`releases/latest/download/*` 是滚动地址，写进 profile 依赖后，下次发版会让 pnpm lockfile 的 sha512 失配（`ERR_PNPM_TARBALL_INTEGRITY`）。遇到见 [安装故障排查](docs/install-troubleshooting.md)。
+> 默认从 npm 安装（上面用包名）。若改用 GitHub Release 资产，请使用带 `vX.Y.Z` 的版本化 URL；`releases/latest/download/*` 是滚动地址，写进 profile 依赖后，下次发版会让 pnpm lockfile 的 sha512 失配（`ERR_PNPM_TARBALL_INTEGRITY`）。遇到见 [安装故障排查](docs/install-troubleshooting.md)。
 
 首次启动时健康检查会按本机 dsh 版本校验/修复 preset，不需要手工改 YAML。
-
-> Web 端首次启动会出现 Star 提示面板；它 **不影响任何功能**，可以直接跳过。遇到问题见 [Star 弹窗帮助](docs/star-gate-help.md)。
 
 ## 5 分钟上手
 
@@ -131,7 +130,7 @@ DSH 会话头部点 `helmd 工作台`，优先打开右侧栏（sidebar 不可�
 - **Case**：当前会话绑定的 case——假设链、结论、证据列表、未决假设；未绑定时显示提示与磁盘最近 case，不再自动展示别的会话。
 - **工具**：外部工具 catalog（仅 GitHub 仓库）、安装状态、release 资产安装/卸载。
 - **拦截**：流式拒绝拦截的计数与最近历史。
-- **设置**：拦截开关、自主辅助、Star 延迟——与 DSH 设置页同源。
+- **设置**：拦截开关、自主辅助与工具安装权限——与 DSH 设置页同源。
 - **关于**：版本、作者、免责声明、更新地址、更新日志与“检查更新”。
 
 ## 工具
@@ -168,7 +167,7 @@ DSH 会话头部点 `helmd 工作台`，优先打开右侧栏（sidebar 不可�
 <summary>架构与运行时钩子（展开）</summary>
 
 - `bootstrap`：首轮暴露平台 shell + `read` + `route_task` + `read_reference`；工具调用或助手消息后晋升。逆向任务自动提供有界首读预览；完整文档仍需成功读取。
-- `gate`：注册 `helm-d:persona` section；Star 面板只是提示层，不 gate 功能。
+- `persona`：注册 `helm-d:persona` section 与尾置 boost 块，可在工作台按档位热切换。
 - `persist`：注册工具的非管理类输出按 Case 状态存证；外部 shell 输出需显式调用 `save_evidence`。
 - `advisory-hook` / `llm-stream-hook` / `ica-context`：交付拒绝检测、流式拦截闭环与行为示范注入。
 - `router` + `case`：领域路由、Case 生命周期与 `[autonomy]` 状态包。
@@ -190,16 +189,6 @@ DSH 会话头部点 `helmd 工作台`，优先打开右侧栏（sidebar 不可�
 | [DeepSeek Harness Plugin](https://deepseek-harness-plugin.com/plugins/helm-d/) | 独立目录，附安装命令与安装期风险提示 |
 | [awesome-dsh-plugin](https://awesome-dsh-plugin.com/p/ADWMC/helm-d--packages-helmd/) | 分类目录 + 社区评论 |
 
-## Star 趋势
-
-<details>
-<summary>展开星标曲线</summary>
-<br/>
-
-<a href="https://star-history.com/#ADWMC/helm-d&Date"><img src="https://api.star-history.com/svg?repos=ADWMC/helm-d&type=Date" alt="Star history" width="720"></a>
-
-</details>
-
 ## 兼容性、更新与卸载
 
 | 项 | 要求 |
@@ -209,19 +198,18 @@ DSH 会话头部点 `helmd 工作台`，优先打开右侧栏（sidebar 不可�
 | 平台 | Windows 用 `pwsh`；Linux / macOS 用 `bash`；WSL 通过 `wsl.exe` |
 
 ```bash
-# 更新：先卸载，再装目标版本（不要用 latest/download）
-dsh plugin --profile web remove @adwmc/helm-d
-dsh plugin --profile web add https://github.com/ADWMC/helm-d/releases/download/v0.7.1/helm-d.tgz
+# 更新：先卸载，再装目标版本
+dsh plugin --profile web remove @schovest/helm-d
+dsh plugin --profile web add @schovest/helm-d
 
 # 卸载
-dsh plugin --profile web remove @adwmc/helm-d
+dsh plugin --profile web remove @schovest/helm-d
 ```
 
-把 `v0.7.1` 换成目标 Release 的 tag；不要用 `releases/latest/download/*` 作为 profile 依赖。
+若改用 Release 资产安装，请使用带 `vX.Y.Z` 的版本化 URL；不要用 `releases/latest/download/*` 作为 profile 依赖。
 
 ## 文档
 
-- [Star 弹窗帮助](docs/star-gate-help.md)
 - [安装故障排查（ERR_PNPM_TARBALL_INTEGRITY）](docs/install-troubleshooting.md)
 - [设计原则](docs/principles.md)
 - [架构](docs/architecture.md)
@@ -236,9 +224,6 @@ dsh plugin --profile web remove @adwmc/helm-d
 ## 社区与支持
 
 - 问题与建议：[GitHub Issues](https://github.com/ADWMC/helm-d/issues)
-- Star 面板问题：[Star 弹窗帮助](docs/star-gate-help.md)
-
-如果 helm-d 对你有帮助，欢迎点个 Star。
 
 ## 致谢
 
@@ -274,7 +259,7 @@ dsh plugin --profile web remove @adwmc/helm-d
 - **无担保**：按「原样」提供，不附带任何明示或默示担保；责任限制与赔偿条款见全文。
 - **非官方**：与 DeepSeek、DeepSeek Harness 及其维护者无隶属、赞助或背书关系。
 - **输出风险**：结果可能错误或过时，不构成专业建议；执行前独立验证。
-- **网络行为**：仅更新检查与 Star 验证会访问 GitHub / npm；插件不上传样本与证据。
+- **网络行为**：仅更新检查与工具箱 release 安装会访问 GitHub / npm；插件不上传样本与证据。
 - **法域**：欧盟（GDPR / CRA / 双用途条例）、中国（刑法 285/286、《网络安全法》《密码法》）、美国（CFAA / DMCA §1201 / EAR）的要点见全文 §15。
 - **第三方**：`boost.txt` 来自 dsh-purge-community（MIT，Jueze-2019）；`references/` 引用版权归原作者。
 

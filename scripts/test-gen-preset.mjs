@@ -47,7 +47,7 @@ try {
   assert.match(generated, /^ {8}id: helmd$/m)
   assert.match(generated, /^ {8}order: 10$/m, 'preset.yml order must migrate into the entry config')
   assert.match(generated, /^ {8}description: "helmd: /m, 'preset.yml description must migrate into the entry config')
-  assert.match(generated, /^ {10}- id: helmd\n {12}name: '@adwmc\/helm-d\/agent'$/m, 'the agent row must sit at the plugins level')
+  assert.match(generated, /^ {10}- id: helmd\n {12}name: '@schovest\/helm-d\/agent'$/m, 'the agent row must sit at the plugins level')
   // The team feature is gone: no Agent Teams specifier may appear, under either
   // the pre- or post-0.2.2-rc.2 name.
   assert.doesNotMatch(generated, /agent-team/, 'team rows must stay out of the generated preset')
@@ -58,10 +58,10 @@ try {
   // exactly `@scope/name`, so a deep-path host row silently loses the browser half (the
   // settings card never enters the module graph). The host plane must therefore never
   // resolve to the tool entry: the root export carries the health surface only.
-  assert.equal((generated.match(/@adwmc\/helm-d/g) ?? []).length, 1)
-  assert.match(generated, /name: '@adwmc\/helm-d\/agent'$/m, 'the agent row must be the /agent subpath')
+  assert.equal((generated.match(/@schovest\/helm-d/g) ?? []).length, 1)
+  assert.match(generated, /name: '@schovest\/helm-d\/agent'$/m, 'the agent row must be the /agent subpath')
   const bundlePatch = readFileSync(join(import.meta.dirname, '..', 'packages', 'helmd', 'cordis.patch.yml'), 'utf8')
-  assert.match(bundlePatch, /name: '@adwmc\/helm-d'$/m, 'the host row must be the bare package name')
+  assert.match(bundlePatch, /name: '@schovest\/helm-d'$/m, 'the host row must be the bare package name')
   const pkg = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'packages', 'helmd', 'package.json'), 'utf8'))
   assert.equal(pkg.exports['.'].default, './dist/health.js', 'the bare name must resolve to the host-plane health entry, never the tool entry')
   assert.equal(pkg.exports['./agent'].default, './dist/index.js', 'the tool entry is reached through the /agent subpath only')

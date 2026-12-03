@@ -138,4 +138,4 @@
             name: '@deepseek-ai/dsh-plugin-market/tools'
             disabled: true
           - id: helmd
-            name: '@adwmc/helm-d/agent'
+            name: '@schovest/helm-d/agent'

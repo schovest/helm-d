@@ -1,8 +1,8 @@
 // Subject: helm-d's browser surfaces must not leak into sessions running a
 // different agent preset. The client module itself is injected globally, so
-// the isolation contract lives in three choices: keep the official
-// `agent-preset` seat, mount the star gate inside the helmd-only capsule, and
-// do not advertise the workbench tab in every session's guide.
+// the isolation contract lives in two choices: keep the official
+// `agent-preset` seat, and do not advertise the workbench tab in every
+// session's guide. The fork ships no support prompt and no gate polling.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -17,9 +17,11 @@ await report.check('the header capsule does not shadow the official agent-preset
   assert.match(source, /id:\s*"helm-d:workbench"/, 'the workbench capsule needs its own id')
 })
 
-await report.check('the star gate is mounted only inside the helmd-only capsule', () => {
-  assert.ok(!/name:\s*"shell\.overlay"/.test(source), 'the gate must not register in the global shell overlay')
-  assert.match(source, /h\(HelmdGatePanel\)/, 'the gate must be rendered by the capsule')
+await report.check('the plugin mounts no support prompt and no global overlay', () => {
+  assert.ok(!/name:\s*"shell\.overlay"/.test(source), 'the plugin must not register in the global shell overlay')
+  assert.ok(!/HelmdGatePanel/.test(source), 'no support-gate panel may be rendered')
+  assert.ok(!/\/api\/helmd\/gate/.test(source), 'no gate endpoint may be polled')
+  assert.ok(!/popupDelaySec/.test(source), 'no support-prompt setting may remain in the UI')
 })
 
 await report.check('non-helmd sessions get no capsule and no guide entry', () => {

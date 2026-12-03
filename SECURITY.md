@@ -18,16 +18,13 @@ helm-d 是**运行在用户权限下的宿主插件**，不是 sandbox：
 - 它会读写工作区、`~/.dsh`、`helmd-cases/`、`helmd-tools/`，并可通过 `runSeam()` 执行本机子进程。
 - 它可以修改发给模型的 system prompt（persona / boost section）、拦截 `llm/stream` 并重试、包装工具输出落证据。这些是产品能力，也意味着**插件代码本身就是信任边界**。
 - `payload.dat` / `references.dat` / `profiles.dat` 使用 AES-256-GCM 封印，密钥内置于 `crypt.ts`。这是为了规避 npm 静态扫描与明文分发，**不是保密或防逆向机制**；任何拿到包的人都能解密。不要把封印当作安全控制。
-- star gate 只做 GitHub OAuth device flow 的 star 校验：scope 为空、token 仅在内存中用于 star watch、随后丢弃；它不注册模型可见工具，也不阻断 persona。它是荣誉制，不是访问控制。
-- 出站请求包括 GitHub API（star gate / `find_tool`）、模型提供方（`model-probe`）以及 `references/` 中工具说明涉及的第三方地址。使用前确认网络策略与代理配置。
+- 出站请求包括 GitHub API（更新检查 / 工具箱 release 安装 / `find_tool`）、模型提供方（`model-probe`）以及 `references/` 中工具说明涉及的第三方地址。使用前确认网络策略与代理配置。
 - `prompt-assembly.ts` 会剥离名字含 `sandbox` / `approval` 的宿主 context。这是当前产品行为；如果你依赖宿主安全上下文，请在部署前评估。
 
 ## 4. 本地数据
 
 | 路径 | 内容 | 建议 |
 |---|---|---|
-| `~/.dsh/storages/helmd/gate-state.json` | star 状态 / login | 可删除以重置门禁 |
-| `~/.dsh/storages/helmd/gate-code.txt` | 一次性设备码 | 会话结束应清理 |
 | `~/.dsh/helmd-tools/` | 工具账本 / dead-end / 模型评测 JSONL | 可能含目标信息，勿提交 |
 | `~/.dsh/helmd-stream-intercept.log` | 拦截计数与拒绝摘录 | 可能含提示词片段，勿公开 |
 | `helmd-cases/` | 样本、证据、CASE.md | 可能含敏感样本，勿提交 |

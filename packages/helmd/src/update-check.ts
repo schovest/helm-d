@@ -1,10 +1,10 @@
 // Update check: compare the installed package version with the latest GitHub
-// release (fallback: npm registry). Reuses star-gate's proxy-aware transport
-// because native fetch ignores proxy settings.
+// release (fallback: npm registry). Reuses the proxy-aware transport because
+// native fetch ignores proxy settings.
 import { readFileSync } from 'node:fs'
-import { requestText } from './star-gate.js'
+import { requestText } from './http.js'
 
-const REPO = 'ADWMC/helm-d'
+const REPO = 'schovest/helm-d'
 const RELEASES_URL = `https://github.com/${REPO}/releases/latest`
 const CHANGELOG_URL = `https://github.com/${REPO}/blob/main/CHANGELOG.md`
 
@@ -74,7 +74,7 @@ async function latestFromGithub(): Promise<{ version: string; url: string; notes
 }
 
 async function latestFromNpm(): Promise<string> {
-  const response = await requestText('https://registry.npmjs.org/@adwmc/helm-d/latest', {
+  const response = await requestText('https://registry.npmjs.org/@schovest%2Fhelm-d/latest', {
     method: 'GET',
     headers: { accept: 'application/json' },
   })
