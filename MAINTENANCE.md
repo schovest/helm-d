@@ -57,6 +57,8 @@
 
 发版前唯一需要人工编写的是 `docs/releases/vX.Y.Z.md`（格式见 `docs/release-notes-template.md`；`{{SHA256}}` 由工作流替换）。冒烟流程：先推 `main` 等 `CI` 绿，再打 tag。
 
+改过工作流本身后，用 `workflow_dispatch` + `dry_run: true` 完整跑一遍构建链（不创建 Release）即可验证，不必先升版本号。
+
 ### 2.2 手动 checklist（本地 / 离线）
 
 ```powershell

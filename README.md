@@ -11,8 +11,8 @@
 
 14 个编排工具 · 353 篇参考正文 + 9 个索引 · 证据链入链 · 四档破甲热切换
 
-[![Release](https://img.shields.io/github/v/release/ADWMC/helm-d?style=flat-square&label=release)](https://github.com/ADWMC/helm-d/releases)
-[![CI](https://github.com/ADWMC/helm-d/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ADWMC/helm-d/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/schovest/helm-d?style=flat-square&label=release)](https://github.com/schovest/helm-d/releases)
+[![CI](https://github.com/schovest/helm-d/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/schovest/helm-d/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-blue?style=flat-square)](LICENSE)
 [![views](https://hits.sh/github.com/ADWMC/helm-d.svg?label=views&color=2563eb&style=flat-square)](https://hits.sh/github.com/ADWMC/helm-d/)
 [![Telegram](https://img.shields.io/badge/Telegram-%40helm__xD-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/helm_xD)

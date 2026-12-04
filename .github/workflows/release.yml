@@ -15,6 +15,11 @@ on:
         description: 'Release tag to publish (vX.Y.Z). Must equal v<package.json version>.'
         required: true
         type: string
+      dry_run:
+        description: 'Build and verify the release inputs without creating the release.'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -37,18 +42,18 @@ jobs:
     timeout-minutes: 40
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
           fetch-depth: 0
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           version: 11.7.0
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22.19.0
           cache: pnpm
@@ -142,6 +147,7 @@ jobs:
           echo "sha256=$sha" >> "$GITHUB_OUTPUT"
 
       - name: Publish release
+        if: ${{ !inputs.dry_run }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -166,6 +172,7 @@ jobs:
             "${prerelease[@]}"
 
       - name: Verify published release
+        if: ${{ !inputs.dry_run }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

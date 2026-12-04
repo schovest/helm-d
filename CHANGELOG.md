@@ -11,6 +11,11 @@
 
 ## [Unreleased]
 
+### 变更
+
+- CI / Release 工作流升级到 node24 运行时：`actions/checkout@v7`、`actions/setup-node@v7`、`pnpm/action-setup@v6`，消除 Node.js 20 弃用告警。
+- `Release` 工作流新增 `dry_run` 开关：手动触发时可完整跑通构建链而不创建 Release，用于验证工作流本身。
+- README / README.en 的 Release 与 CI 徽章改指本仓库（`schovest/helm-d`）；CHANGELOG 中 0.1.x–0.4.x 的历史 release 链接仍指向上游，因为这些版本只存在于上游仓库。
 ## [0.8.0] — 2026-12-03（fork：移除 Star 提示链路）
 
 自本版本起为 [ADWMC/helm-d](https://github.com/ADWMC/helm-d) 的 fork，发布名 `@schovest/helm-d`（上游为 `@adwmc/helm-d`）。功能与资料沿用上游 0.7.1，只移除 Star 支持链路。
