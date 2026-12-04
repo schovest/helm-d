@@ -73,7 +73,8 @@ pnpm check:refs  # 只校验是否漂移（test:checks 也会跑）
   - `scripts/checks/tool-catalog.check.mjs` 的必需工具名。
 - GitHub Release 的正文从 `CHANGELOG.md` 当前版本段复制，格式遵循 `docs/release-notes-template.md`（title 统一 `helm-d vX.Y.Z — 主题`、正文单 H1、资产 3 tgz 照实标 sha256）；About 页“更新日志”优先显示 Release body 的 bullet（`/api/helmd/update` 返回 `releaseNotes`），拉不到时回退到内置摘要。
 - **发布后不得替换已上传 asset**：GitHub 允许同名单币覆盖且页面 `published_at` 不变，用户无法察觉（v0.5.1 / v0.5.2 / v0.4.0 / v0.4.2 均有静默重传史）。确需修正就发新版本，或在正文顶部保留「覆盖重打」注记。
-- 发布顺序：改 CHANGELOG → 改版本 → `pnpm build` / `typecheck` / `test:checks` → `repack.ps1` → `verify-pack --require-sealed` → tag + Release。
+- 发布顺序：改 CHANGELOG → 改版本 → 写 `docs/releases/vX.Y.Z.md` → 推 `main` 等 CI 绿 → 打 tag 推 tag（`Release` 工作流自动构建并建 Release）→ 核对资产。本地手动路径见 `MAINTENANCE.md` §2.2。
+- `Release` 工作流（`.github/workflows/release.yml`）在没有宿主安装的 runner 上运行，宿主 standard 由 `DSH_HOST_STANDARD_YML` 钉在 `scripts/checks/fixtures/host-standard-<sha>.patch.yml`，并断言重新生成的 preset 与提交版本零差异；升级宿主基线要同时换 fixture。
 
 ## 打包
 

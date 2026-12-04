@@ -45,6 +45,20 @@
 
 ## 2. 发布流程（checklist 式）
 
+### 2.1 自动发布（推荐，GitHub Actions）
+
+`.github/workflows/release.yml`（`Release`）在 **push `v*` tag** 或 **`workflow_dispatch` 传入 tag** 时，执行与下方 checklist 等价的构建链并创建 GitHub Release：
+
+1. 校验 tag = `v<package.json version>`、tag 指向被检出的提交、`docs/releases/vX.Y.Z.md` 存在且首行为 `# helm-d vX.Y.Z — 主题`、正文含 `{{SHA256}}` 占位符。
+2. `node scripts/gen-preset.mjs` 用钉住的宿主 standard fixture（`DSH_HOST_STANDARD_YML`，当前 `scripts/checks/fixtures/host-standard-e40bb192ed3b.patch.yml`）重新生成 preset，并要求**与提交版本零差异**，否则失败——升级宿主基线时换 fixture 并重新生成。
+3. `pnpm build` → `pnpm typecheck` → `pnpm test:checks` → `build-profiles` → `build-sealed` → `verify-pack --require-sealed`。
+4. `npm pack` 产出 3 个资产并校验 sha256 一致，把上一步的 sha256 填入 `{{SHA256}}`，再用 `gh release create` 发布（prerelease 版本自动加 `--prerelease`）。
+5. 已存在的 Release 直接失败退出，不覆盖已上传资产；发布后核对资产数为 3。
+
+发版前唯一需要人工编写的是 `docs/releases/vX.Y.Z.md`（格式见 `docs/release-notes-template.md`；`{{SHA256}}` 由工作流替换）。冒烟流程：先推 `main` 等 `CI` 绿，再打 tag。
+
+### 2.2 手动 checklist（本地 / 离线）
+
 ```powershell
 # 0. 改完代码后
 git status --porcelain            # 必须干净

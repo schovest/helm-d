@@ -28,6 +28,7 @@
 - `src/gate.ts` → `src/persona.ts`：只保留 persona section、尾置 boost 块与破甲热切换。
 - 包标识改为 `@schovest/helm-d`：`cordis.patch.yml`、preset 生成器与生成物、client 模块 id、`update-check` 的 GitHub/npm 地址、update / repack 脚本、README 安装命令同步；`gen-preset.mjs` 重新生成，产物仅 `@schovest/helm-d/agent` 一行变化。
 - 删除仓库中误提交的 `packages/helmd/client.js.bak`。
+- 发布自动化：新增 `.github/workflows/release.yml`（推 `v*` tag 或手动指定 tag 触发），在无宿主 runner 上用钉住的 standard fixture 重新生成 preset、跑完检查链后封包并创建 Release；发布注记改为仓库内维护的 `docs/releases/vX.Y.Z.md`，`{{SHA256}}` 由工作流替换。
 
 ### 验证与边界
 

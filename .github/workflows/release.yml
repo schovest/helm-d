@@ -1,0 +1,177 @@
+name: Release
+
+# Builds the sealed bundle and publishes the GitHub Release.
+# Triggered by pushing a release tag, or manually with an existing tag.
+# Equivalent to the manual checklist in MAINTENANCE.md §2; that checklist stays
+# as the offline/local path.
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to publish (vX.Y.Z). Must equal v<package.json version>.'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  # The runner has no dsh host installed, so pin the host standard the committed
+  # preset was generated from. This fixture is byte-identical to the host
+  # standard recorded in preset.generated.patch.yml's header hash; the "preset
+  # drift" step fails the job if that ever stops being true.
+  DSH_HOST_STANDARD_YML: scripts/checks/fixtures/host-standard-e40bb192ed3b.patch.yml
+
+jobs:
+  release:
+    name: build and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.7.0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.19.0
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Resolve and validate version
+        id: meta
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./packages/helmd/package.json').version")
+          node -e "process.exit(require('semver').valid('$version') ? 0 : 1)" \
+            || { echo "::error::package.json version is not valid SemVer: $version"; exit 1; }
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            tag='${{ inputs.tag }}'
+          else
+            tag="$GITHUB_REF_NAME"
+          fi
+          [ "$tag" = "v$version" ] \
+            || { echo "::error::tag '$tag' does not match v$version (package.json)"; exit 1; }
+          git rev-parse --verify --quiet "refs/tags/$tag^{commit}" >/dev/null \
+            || { echo "::error::tag '$tag' does not exist in this checkout"; exit 1; }
+          [ "$(git rev-parse "refs/tags/$tag^{commit}")" = "$(git rev-parse HEAD)" ] \
+            || { echo "::error::tag '$tag' does not point at the checked-out commit"; exit 1; }
+          notes="docs/releases/v$version.md"
+          [ -f "$notes" ] || { echo "::error::missing release notes file: $notes"; exit 1; }
+          head -1 "$notes" | grep -Eq "^# helm-d v$version — .+$" \
+            || { echo "::error::first line of $notes must be '# helm-d v$version — <主题>'"; exit 1; }
+          grep -q '{{SHA256}}' "$notes" \
+            || { echo "::error::$notes has no {{SHA256}} placeholder"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Generate preset from pinned host standard
+        run: node scripts/gen-preset.mjs
+
+      - name: Fail if the preset drifted from the pinned host standard
+        run: |
+          git diff --exit-code -- packages/helmd/preset.generated.patch.yml \
+            || { echo "::error::preset.generated.patch.yml drifted from $DSH_HOST_STANDARD_YML"; exit 1; }
+
+      - name: Sync packaged preset generator
+        run: cp scripts/gen-preset.mjs packages/helmd/scripts/gen-preset.mjs
+
+      # Checks run before sealing: build-sealed moves dist/ into .real/, and the
+      # check suite only reads the plaintext dist/.
+      - name: Build
+        run: pnpm build
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Checks
+        run: pnpm test:checks
+
+      - name: Build persona profiles
+        run: node packages/helmd/scripts/build-profiles.mjs
+
+      - name: Seal package payload
+        run: node packages/helmd/scripts/build-sealed.mjs
+
+      - name: Verify sealed package
+        run: node scripts/verify-pack.mjs --require-sealed
+
+      - name: Pack release assets
+        run: |
+          set -euo pipefail
+          version='${{ steps.meta.outputs.version }}'
+          rm -rf dist-tgz && mkdir -p dist-tgz
+          (cd packages/helmd && npm pack --pack-destination "$GITHUB_WORKSPACE/dist-tgz")
+          cp "dist-tgz/schovest-helm-d-$version.tgz" dist-tgz/helm-d.tgz
+          cp "dist-tgz/schovest-helm-d-$version.tgz" dist-tgz/helmd.tgz
+          ls -l dist-tgz
+
+      - name: Verify packed tarball
+        run: node scripts/verify-pack.mjs --tarball "dist-tgz/schovest-helm-d-${{ steps.meta.outputs.version }}.tgz"
+
+      - name: Render release notes
+        id: notes
+        run: |
+          set -euo pipefail
+          version='${{ steps.meta.outputs.version }}'
+          sha=$(sha256sum "dist-tgz/schovest-helm-d-$version.tgz" | cut -d' ' -f1)
+          for asset in helm-d.tgz helmd.tgz; do
+            actual=$(sha256sum "dist-tgz/$asset" | cut -d' ' -f1)
+            [ "$actual" = "$sha" ] \
+              || { echo "::error::asset $asset is not identical to the versioned tgz"; exit 1; }
+          done
+          sed "s/{{SHA256}}/$sha/g" "docs/releases/v$version.md" > "$RUNNER_TEMP/release-notes.md"
+          echo "sha256=$sha" >> "$GITHUB_OUTPUT"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version='${{ steps.meta.outputs.version }}'
+          tag='${{ steps.meta.outputs.tag }}'
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::release $tag already exists — uploaded assets are immutable; bump the version instead"
+            exit 1
+          fi
+          title=$(head -1 "$RUNNER_TEMP/release-notes.md" | sed 's/^# //')
+          prerelease=()
+          case "$version" in
+            *-*) prerelease=(--prerelease) ;;
+          esac
+          gh release create "$tag" \
+            "dist-tgz/schovest-helm-d-$version.tgz" \
+            dist-tgz/helm-d.tgz \
+            dist-tgz/helmd.tgz \
+            --title "$title" \
+            --notes-file "$RUNNER_TEMP/release-notes.md" \
+            "${prerelease[@]}"
+
+      - name: Verify published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag='${{ steps.meta.outputs.tag }}'
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" \
+            --jq '{tag: .tag_name, draft, prerelease, assets: [.assets[].name]}'
+          count=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq '.assets | length')
+          [ "$count" = "3" ] || { echo "::error::expected exactly 3 assets, got $count"; exit 1; }

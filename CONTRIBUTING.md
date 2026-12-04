@@ -87,4 +87,5 @@ node scripts/verify-pack.mjs --require-sealed
 - **发布后不得替换已上传 asset**：GitHub 同名单币覆盖后页面 `published_at` 不变，用户无法察觉（v0.5.1 / v0.5.2 / v0.4.0 / v0.4.2 均有静默重传史）。确需修正就发新版本，或在正文顶部保留「覆盖重打」注记。
 - 正文安装命令一律版本化 URL；`releases/latest/download/*` 禁止出现（Issue #5）。
 - `@schovest/helm-d` 的 `prepublishOnly` 会再次跑 `verify-pack --require-sealed`；未封印的 dev `dist/` 不能直接 publish。
+- 自动发布：把 `docs/releases/vX.Y.Z.md`（首行 `# helm-d vX.Y.Z — 主题`，正文含 `{{SHA256}}` 占位符）随 `main` 推上去，CI 绿后推送 `vX.Y.Z` tag，`Release` 工作流会构建封包并创建 Release；已存在的 Release 不会被覆盖。
 - 发布后在隔离 profile 冷启动一次，确认 preset 行与一个核心工具可用。
